@@ -1,0 +1,10 @@
+Terminus kernel read/write and the SpringBoard remote-call helper are
+taken from Ping-2o/lara-f2 (iOS 27.0–27.2.1), which vendors Terminus and
+Cyanide's remote caller under their upstream licenses:
+
+- third_party/lara/kexploit/LICENSE_Terminus_GPL-3.0.txt
+- third_party/lara/classes/cyanide_home/CHRemote.m (AGPL-3.0, Cyanide / kolbicz)
+
+TrollSpeed uses that path only to put a network-speed label in SpringBoard.
+The session is closed with ds_fini when the app leaves the foreground.
+The kernel patchfinder dylibs are not linked; those calls fail closed.

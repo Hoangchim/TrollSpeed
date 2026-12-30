@@ -11,6 +11,7 @@
 
 #import "HUDHelper.h"
 #import "HUDMainApplicationDelegate.h"
+#import "TerminusHUD.h"
 #import "NSUserDefaults+Private.h"
 
 extern "C" char **environ;
@@ -72,6 +73,7 @@ static int SpawnSelf(const char *path, const char *argument, BOOL persona, pid_t
 
 BOOL IsHUDEnabled(void)
 {
+    if (TerminusSpeedIsOn()) return YES;
     if (access(HUDEmbeddedFlagPath().UTF8String, F_OK) == 0) {
         return YES;
     }
@@ -142,8 +144,11 @@ void SetHUDEnabled(BOOL isEnabled)
         pid_t task_pid = 0;
         int rc = SpawnSelf(executablePath, "-hud", YES, &task_pid);
         if (rc != 0) {
-            log_debug(OS_LOG_DEFAULT, "persona spawn unavailable (%s); HUD stays inside the app, SpringBoard was not touched", strerror(rc));
-            [HUDMainApplicationDelegate presentEmbeddedHUD];
+            log_debug(OS_LOG_DEFAULT, "persona spawn unavailable (%s); trying Terminus SpringBoard label", strerror(rc));
+            if (!TerminusSpeedStart()) {
+                log_debug(OS_LOG_DEFAULT, "Terminus HUD unavailable; staying inside the app");
+                [HUDMainApplicationDelegate presentEmbeddedHUD];
+            }
             return;
         }
         log_debug(OS_LOG_DEFAULT, "spawned %{public}s -hud pid = %{public}d", executablePath, task_pid);
@@ -152,6 +157,7 @@ void SetHUDEnabled(BOOL isEnabled)
     }
     else
     {
+        TerminusSpeedStop();
         [HUDMainApplicationDelegate dismissEmbeddedHUD];
         [NSThread sleepForTimeInterval:FADE_OUT_DURATION];
 

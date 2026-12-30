@@ -29,7 +29,17 @@ TrollSpeed_CFLAGS += -fobjc-arc
 TrollSpeed_CFLAGS += -Iheaders
 TrollSpeed_CFLAGS += -Isources
 TrollSpeed_CFLAGS += -Isources/KIF
-TrollSpeed_CFLAGS += -include supports/hudapp-prefix.pch
+TrollSpeed_CFLAGS += -Ithird_party/lara/kexploit
+TrollSpeed_CFLAGS += -Ithird_party/lara/kexploit/TaskRop
+TrollSpeed_CFLAGS += -Ithird_party/lara/kexploit/pe
+TrollSpeed_CFLAGS += -Ithird_party/lara/kexploit/terminus_runtime
+TrollSpeed_CFLAGS += -Ithird_party/lara/headers
+TrollSpeed_CFLAGS += -Ithird_party/lara/lib/choma
+TrollSpeed_CFLAGS += -Ithird_party/lara/classes/cyanide_home
+TrollSpeed_FILES += sources/TerminusHUD.mm
+TrollSpeed_FILES += third_party/lara/xpf_fail.m
+TrollSpeed_FILES += $(filter-out %/rctest.m %/screentime.m %/ota.m %/pe/rc.m,$(wildcard third_party/lara/kexploit/*.m third_party/lara/kexploit/*/*.m))
+TrollSpeed_FILES += third_party/lara/classes/cyanide_home/CHRemote.m
 MainApplication.mm_CCFLAGS += -std=c++14
 
 TrollSpeed_SWIFT_BRIDGING_HEADER += supports/hudapp-bridging-header.h

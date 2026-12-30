@@ -95,6 +95,66 @@
 		CC91309E2B616541006E3280 /* HUDBackdropLabel.mm in Sources */ = {isa = PBXBuildFile; fileRef = CC91309D2B616541006E3280 /* HUDBackdropLabel.mm */; };
 		CC9130A32B616C18006E3280 /* HUDBackdropView.mm in Sources */ = {isa = PBXBuildFile; fileRef = CC9130A22B616C18006E3280 /* HUDBackdropView.mm */; };
 		CC9130A72B62A33A006E3280 /* TSSettingsIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9130A62B62A33A006E3280 /* TSSettingsIndex.swift */; };
+		4D2C07BA58CF47F2603A3895 /* TerminusHUD.mm in Sources */ = {isa = PBXBuildFile; fileRef = C3D02393D3EAEB86DDC10735 /* TerminusHUD.mm */; };
+		84ED1BA241BC7FD8D7B87E20 /* CHRemote.m in Sources */ = {isa = PBXBuildFile; fileRef = 5577FC2C162199FCD774ECEE /* CHRemote.m */; };
+		D2C639978DC7FE504261BA05 /* RemoteCall.m in Sources */ = {isa = PBXBuildFile; fileRef = 37359A755ACFFBA13976F721 /* RemoteCall.m */; };
+		81A653B4E902BCCD068B15E2 /* exc.m in Sources */ = {isa = PBXBuildFile; fileRef = 69C507E6831FBEC93D2CC1B3 /* exc.m */; };
+		C8DFE5863CA40293501FD270 /* findcachedataoff.m in Sources */ = {isa = PBXBuildFile; fileRef = A54D02A3596ED3180BB6D7AA /* findcachedataoff.m */; };
+		89066319C0025F5B7E9D68E0 /* pac.m in Sources */ = {isa = PBXBuildFile; fileRef = F4EA85DFF8BB7E7B57E8E0C6 /* pac.m */; };
+		6E7039553AD892E5035230FB /* thread.m in Sources */ = {isa = PBXBuildFile; fileRef = 96842F752F06F0955EE63274 /* thread.m */; };
+		590EA54CFFF4459F88A9B09C /* vm.m in Sources */ = {isa = PBXBuildFile; fileRef = D8DE3ECE9003252AB50DDEE6 /* vm.m */; };
+		990393EDE84E7CCABA350FC0 /* decrypt.m in Sources */ = {isa = PBXBuildFile; fileRef = B81C82DF9A93BBBE814EEC51 /* decrypt.m */; };
+		4D1680EAED358E939643E267 /* krw_bridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 324D2D2850F8A70F9974A7D0 /* krw_bridge.m */; };
+		F43CCB5A106526858FB814D3 /* libkrw.m in Sources */ = {isa = PBXBuildFile; fileRef = 167A2FC5D1A302247C6574DB /* libkrw.m */; };
+		439B741192EE9A624573235F /* offsets.m in Sources */ = {isa = PBXBuildFile; fileRef = D90B299C1ECB17FC30639541 /* offsets.m */; };
+		6C886C40064B137FCED8B1B0 /* offsets_profile.m in Sources */ = {isa = PBXBuildFile; fileRef = 6A8CBFB2D6E2FA962E446128 /* offsets_profile.m */; };
+		14969F6E1E0C4991846EE5EE /* apfs.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EC52B3C7B8A290E87F0FB8D /* apfs.m */; };
+		CCD50A26E81C05311049E852 /* sbx.m in Sources */ = {isa = PBXBuildFile; fileRef = 3DC90A2D573801E4D019FE38 /* sbx.m */; };
+		EA7B7AB35B2F784C37F74191 /* vfs.m in Sources */ = {isa = PBXBuildFile; fileRef = DDCBDEC344CAC29161B175F0 /* vfs.m */; };
+		2229AD25299CF51E755A43D4 /* vnode.m in Sources */ = {isa = PBXBuildFile; fileRef = 960BBF5257D8CA9395358B6C /* vnode.m */; };
+		DD9D8176C299C1825B6999F5 /* persistence.m in Sources */ = {isa = PBXBuildFile; fileRef = B75EA199C6B3296921B492FA /* persistence.m */; };
+		1BA0711FBE19D0B82629F33E /* terminus_backend.m in Sources */ = {isa = PBXBuildFile; fileRef = 24A6BDFC3BBDBF189182CAFA /* terminus_backend.m */; };
+		3F6AA4886FF3B3E3BB2322CB /* terminus_ane_read.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C2667C1FC42B2A3B7B7B667 /* terminus_ane_read.m */; };
+		C7862F1521F1924EF0876F96 /* terminus_ane_write.m in Sources */ = {isa = PBXBuildFile; fileRef = 4471F8807E023D1CDE3F9004 /* terminus_ane_write.m */; };
+		BF863305B4104E084F726A81 /* terminus_api.m in Sources */ = {isa = PBXBuildFile; fileRef = 2C6F4F796DAFB6ADE6301264 /* terminus_api.m */; };
+		8C4EE5540D7E0A1343851ADA /* terminus_bulk.m in Sources */ = {isa = PBXBuildFile; fileRef = E7E0DD086A3E3B88EA90C848 /* terminus_bulk.m */; };
+		8E95C4292AB0407A4DF5CABD /* terminus_hwx_layout.m in Sources */ = {isa = PBXBuildFile; fileRef = 589794926D22AA091C96A037 /* terminus_hwx_layout.m */; };
+		AE2FB9EDCA2A35748606FEA7 /* terminus_krw.m in Sources */ = {isa = PBXBuildFile; fileRef = DB65C216DC19EA4526C084A5 /* terminus_krw.m */; };
+		3AD4BD1763F4E260E0C07F0B /* terminus_target.m in Sources */ = {isa = PBXBuildFile; fileRef = DBCE01BFEC06DA6BE1D06719 /* terminus_target.m */; };
+		C2046866AC4182AC7B638975 /* terminus_transport.m in Sources */ = {isa = PBXBuildFile; fileRef = F5971536E2557A97B21393D0 /* terminus_transport.m */; };
+		2BE623C5F981B10879995BDF /* terminus_util.m in Sources */ = {isa = PBXBuildFile; fileRef = 7231BE454D8B5D2933238110 /* terminus_util.m */; };
+		881D4E7356A40925A0EAECC8 /* utils.m in Sources */ = {isa = PBXBuildFile; fileRef = 27BBA8C32AC3034F6D295F82 /* utils.m */; };
+		72C28D99FDCE38C75F04225A /* xpf_fail.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A7FC46E86FDB596943476F0 /* xpf_fail.m */; };
+		93DF43930204834B9CFA4817 /* f2leak_tpl.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 9CE945DD702F7A9442A54FEF /* f2leak_tpl.hwx */; };
+		A176076445E5B8DF847450A5 /* f2leak_tpl_h13.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 881EEF1ED97157A8E903EB17 /* f2leak_tpl_h13.hwx */; };
+		3E8DA7BB4035315E2BA5DB52 /* f2leak_tpl_h14.hwx in Resources */ = {isa = PBXBuildFile; fileRef = D624C751CCC1CFADBA6E186C /* f2leak_tpl_h14.hwx */; };
+		C8D4239BE99361A6FF13892E /* f2leak_tpl_h15.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 35CA9DD343A5AB09B103D878 /* f2leak_tpl_h15.hwx */; };
+		4C664CF18231E4BFB1CD2DC0 /* f2leak_tpl_h16.hwx in Resources */ = {isa = PBXBuildFile; fileRef = B1A2EAFEC42918C7117AE35F /* f2leak_tpl_h16.hwx */; };
+		3220DAC887F01D453887EF7B /* f2leak_tpl_h18.hwx in Resources */ = {isa = PBXBuildFile; fileRef = DD1CE895F845D3990F001CDB /* f2leak_tpl_h18.hwx */; };
+		4D5DD73A48AAC1DA2E2994EE /* leak23.hwx in Resources */ = {isa = PBXBuildFile; fileRef = BCB07BBAB4B205263F929DDE /* leak23.hwx */; };
+		6F2439362BA2A61D6BB87CB8 /* leak23_h13.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 7670A107B106D333DB7AF90E /* leak23_h13.hwx */; };
+		5C638603655EA712F6BB5B6C /* leak23_h14.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 2F521C8B28B3146122343DCE /* leak23_h14.hwx */; };
+		071CC4367044B1F63D7B8398 /* leak23_h15.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 49ED2BF93578A97B287320AD /* leak23_h15.hwx */; };
+		21D7AED6E29FAC4CA1A2B14A /* leak23_h16.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 984FC8544F798D2CCAA6F420 /* leak23_h16.hwx */; };
+		4C239B07D8E560C52F1E8AB7 /* leak23_h18.hwx in Resources */ = {isa = PBXBuildFile; fileRef = F0B6B0A8791B3099B3C15F30 /* leak23_h18.hwx */; };
+		57CA40F1B1B0A3C66331616F /* read_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 305F33C7DCD4B73CA495E7F9 /* read_h12_template.hwx */; };
+		CAD383C68710DD1E59FC6EBB /* read_h13_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = C2BCCB849A495B55611F950A /* read_h13_template.hwx */; };
+		8989036FEBA18A25E5B2EDEE /* read_s10_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = F52DB376F7BA0CD1184F4890 /* read_s10_template.hwx */; };
+		8F3897E3EF7CB65D8C685905 /* read_s4_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 72B6A8E0BEDDD31B2C3D6EB9 /* read_s4_template.hwx */; };
+		A79F46A4239B7C2169E31247 /* read_s5_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 858AAA727B1BC06D18DD9F86 /* read_s5_template.hwx */; };
+		581871A61AEF80908C85DDD8 /* read_s6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = E0F813C63A8EAF1D3CA14F61 /* read_s6_template.hwx */; };
+		A4A453210D06848661BBF120 /* read_s9_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 19172C53FE4DC816A0583C5B /* read_s9_template.hwx */; };
+		1A6EDF6BD84B6A97767DB56B /* read_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 553F0AF3C51D604041FF5AB2 /* read_template.hwx */; };
+		C5B8EB2A8E748CEFF339FF9F /* write_exact6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = B09F127FDD0744F3711C7C68 /* write_exact6_template.hwx */; };
+		FE190745A554490001E71682 /* write_max_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 03439D530DCE3253B213A463 /* write_max_template.hwx */; };
+		8774E5CA8AFE5752EDE0C882 /* zero_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = FEC1DEF124D70D62ADF66069 /* zero_h12_template.hwx */; };
+		92F262CAC1A66E873062E310 /* zero_h18_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 0346D7FCE3C9F1680DE9C1C0 /* zero_h18_template.hwx */; };
+		AF2E99318B03128AAC38DCA8 /* zero_s10_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = CF4331B27FADC22734C294C5 /* zero_s10_template.hwx */; };
+		8E40D71863076BA14470143B /* zero_s4_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = FA71A949CAE375A0A933C1CC /* zero_s4_template.hwx */; };
+		0DF6680A445A6D1BDC047234 /* zero_s5_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = A188ED270B1BC63B4747F179 /* zero_s5_template.hwx */; };
+		9F76DC919B820D3AE8557752 /* zero_s6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = B1C5BD5CE7A54CFA6CBEBB79 /* zero_s6_template.hwx */; };
+		8F09C68AF118929571813D4E /* zero_s9_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = CBAB11E1EBDFD21DA6CA99EF /* zero_s9_template.hwx */; };
+		F792DA20E55E2FEBA53504E5 /* zero_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 87A3D863B716EAB38F70FE85 /* zero_template.hwx */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -199,6 +259,66 @@
 		CC9130A52B62A262006E3280 /* hudapp-bridging-header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "hudapp-bridging-header.h"; sourceTree = "<group>"; };
 		CC9130A62B62A33A006E3280 /* TSSettingsIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TSSettingsIndex.swift; sourceTree = "<group>"; };
 		CCB6B6FA2B5C06DD00AD2A89 /* NSUserDefaults+Private.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSUserDefaults+Private.h"; sourceTree = "<group>"; };
+		C3D02393D3EAEB86DDC10735 /* TerminusHUD.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = "sources/TerminusHUD.mm"; sourceTree = SOURCE_ROOT; };
+		5577FC2C162199FCD774ECEE /* CHRemote.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/classes/cyanide_home/CHRemote.m"; sourceTree = SOURCE_ROOT; };
+		37359A755ACFFBA13976F721 /* RemoteCall.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/TaskRop/RemoteCall.m"; sourceTree = SOURCE_ROOT; };
+		69C507E6831FBEC93D2CC1B3 /* exc.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/TaskRop/exc.m"; sourceTree = SOURCE_ROOT; };
+		A54D02A3596ED3180BB6D7AA /* findcachedataoff.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/TaskRop/findcachedataoff.m"; sourceTree = SOURCE_ROOT; };
+		F4EA85DFF8BB7E7B57E8E0C6 /* pac.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/TaskRop/pac.m"; sourceTree = SOURCE_ROOT; };
+		96842F752F06F0955EE63274 /* thread.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/TaskRop/thread.m"; sourceTree = SOURCE_ROOT; };
+		D8DE3ECE9003252AB50DDEE6 /* vm.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/TaskRop/vm.m"; sourceTree = SOURCE_ROOT; };
+		B81C82DF9A93BBBE814EEC51 /* decrypt.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/decrypt.m"; sourceTree = SOURCE_ROOT; };
+		324D2D2850F8A70F9974A7D0 /* krw_bridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/krw_bridge.m"; sourceTree = SOURCE_ROOT; };
+		167A2FC5D1A302247C6574DB /* libkrw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/libkrw.m"; sourceTree = SOURCE_ROOT; };
+		D90B299C1ECB17FC30639541 /* offsets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/offsets.m"; sourceTree = SOURCE_ROOT; };
+		6A8CBFB2D6E2FA962E446128 /* offsets_profile.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/offsets_profile.m"; sourceTree = SOURCE_ROOT; };
+		9EC52B3C7B8A290E87F0FB8D /* apfs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/pe/apfs.m"; sourceTree = SOURCE_ROOT; };
+		3DC90A2D573801E4D019FE38 /* sbx.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/pe/sbx.m"; sourceTree = SOURCE_ROOT; };
+		DDCBDEC344CAC29161B175F0 /* vfs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/pe/vfs.m"; sourceTree = SOURCE_ROOT; };
+		960BBF5257D8CA9395358B6C /* vnode.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/pe/vnode.m"; sourceTree = SOURCE_ROOT; };
+		B75EA199C6B3296921B492FA /* persistence.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/persistence.m"; sourceTree = SOURCE_ROOT; };
+		24A6BDFC3BBDBF189182CAFA /* terminus_backend.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_backend.m"; sourceTree = SOURCE_ROOT; };
+		4C2667C1FC42B2A3B7B7B667 /* terminus_ane_read.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_ane_read.m"; sourceTree = SOURCE_ROOT; };
+		4471F8807E023D1CDE3F9004 /* terminus_ane_write.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_ane_write.m"; sourceTree = SOURCE_ROOT; };
+		2C6F4F796DAFB6ADE6301264 /* terminus_api.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_api.m"; sourceTree = SOURCE_ROOT; };
+		E7E0DD086A3E3B88EA90C848 /* terminus_bulk.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_bulk.m"; sourceTree = SOURCE_ROOT; };
+		589794926D22AA091C96A037 /* terminus_hwx_layout.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_hwx_layout.m"; sourceTree = SOURCE_ROOT; };
+		DB65C216DC19EA4526C084A5 /* terminus_krw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_krw.m"; sourceTree = SOURCE_ROOT; };
+		DBCE01BFEC06DA6BE1D06719 /* terminus_target.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_target.m"; sourceTree = SOURCE_ROOT; };
+		F5971536E2557A97B21393D0 /* terminus_transport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_transport.m"; sourceTree = SOURCE_ROOT; };
+		7231BE454D8B5D2933238110 /* terminus_util.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/terminus_runtime/terminus_util.m"; sourceTree = SOURCE_ROOT; };
+		27BBA8C32AC3034F6D295F82 /* utils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/utils.m"; sourceTree = SOURCE_ROOT; };
+		9A7FC46E86FDB596943476F0 /* xpf_fail.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/xpf_fail.m"; sourceTree = SOURCE_ROOT; };
+		9CE945DD702F7A9442A54FEF /* f2leak_tpl.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/f2leak_tpl.hwx"; sourceTree = SOURCE_ROOT; };
+		881EEF1ED97157A8E903EB17 /* f2leak_tpl_h13.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/f2leak_tpl_h13.hwx"; sourceTree = SOURCE_ROOT; };
+		D624C751CCC1CFADBA6E186C /* f2leak_tpl_h14.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/f2leak_tpl_h14.hwx"; sourceTree = SOURCE_ROOT; };
+		35CA9DD343A5AB09B103D878 /* f2leak_tpl_h15.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/f2leak_tpl_h15.hwx"; sourceTree = SOURCE_ROOT; };
+		B1A2EAFEC42918C7117AE35F /* f2leak_tpl_h16.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/f2leak_tpl_h16.hwx"; sourceTree = SOURCE_ROOT; };
+		DD1CE895F845D3990F001CDB /* f2leak_tpl_h18.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/f2leak_tpl_h18.hwx"; sourceTree = SOURCE_ROOT; };
+		BCB07BBAB4B205263F929DDE /* leak23.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/leak23.hwx"; sourceTree = SOURCE_ROOT; };
+		7670A107B106D333DB7AF90E /* leak23_h13.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/leak23_h13.hwx"; sourceTree = SOURCE_ROOT; };
+		2F521C8B28B3146122343DCE /* leak23_h14.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/leak23_h14.hwx"; sourceTree = SOURCE_ROOT; };
+		49ED2BF93578A97B287320AD /* leak23_h15.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/leak23_h15.hwx"; sourceTree = SOURCE_ROOT; };
+		984FC8544F798D2CCAA6F420 /* leak23_h16.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/leak23_h16.hwx"; sourceTree = SOURCE_ROOT; };
+		F0B6B0A8791B3099B3C15F30 /* leak23_h18.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/leak23_h18.hwx"; sourceTree = SOURCE_ROOT; };
+		305F33C7DCD4B73CA495E7F9 /* read_h12_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/read_h12_template.hwx"; sourceTree = SOURCE_ROOT; };
+		C2BCCB849A495B55611F950A /* read_h13_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/read_h13_template.hwx"; sourceTree = SOURCE_ROOT; };
+		F52DB376F7BA0CD1184F4890 /* read_s10_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/read_s10_template.hwx"; sourceTree = SOURCE_ROOT; };
+		72B6A8E0BEDDD31B2C3D6EB9 /* read_s4_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/read_s4_template.hwx"; sourceTree = SOURCE_ROOT; };
+		858AAA727B1BC06D18DD9F86 /* read_s5_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/read_s5_template.hwx"; sourceTree = SOURCE_ROOT; };
+		E0F813C63A8EAF1D3CA14F61 /* read_s6_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/read_s6_template.hwx"; sourceTree = SOURCE_ROOT; };
+		19172C53FE4DC816A0583C5B /* read_s9_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/read_s9_template.hwx"; sourceTree = SOURCE_ROOT; };
+		553F0AF3C51D604041FF5AB2 /* read_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/read_template.hwx"; sourceTree = SOURCE_ROOT; };
+		B09F127FDD0744F3711C7C68 /* write_exact6_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/write_exact6_template.hwx"; sourceTree = SOURCE_ROOT; };
+		03439D530DCE3253B213A463 /* write_max_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/write_max_template.hwx"; sourceTree = SOURCE_ROOT; };
+		FEC1DEF124D70D62ADF66069 /* zero_h12_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/zero_h12_template.hwx"; sourceTree = SOURCE_ROOT; };
+		0346D7FCE3C9F1680DE9C1C0 /* zero_h18_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/zero_h18_template.hwx"; sourceTree = SOURCE_ROOT; };
+		CF4331B27FADC22734C294C5 /* zero_s10_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/zero_s10_template.hwx"; sourceTree = SOURCE_ROOT; };
+		FA71A949CAE375A0A933C1CC /* zero_s4_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/zero_s4_template.hwx"; sourceTree = SOURCE_ROOT; };
+		A188ED270B1BC63B4747F179 /* zero_s5_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/zero_s5_template.hwx"; sourceTree = SOURCE_ROOT; };
+		B1C5BD5CE7A54CFA6CBEBB79 /* zero_s6_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/zero_s6_template.hwx"; sourceTree = SOURCE_ROOT; };
+		CBAB11E1EBDFD21DA6CA99EF /* zero_s9_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/zero_s9_template.hwx"; sourceTree = SOURCE_ROOT; };
+		87A3D863B716EAB38F70FE85 /* zero_template.hwx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "third_party/lara/kexploit/terminus_templates/zero_template.hwx"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -239,6 +359,7 @@
 				CC711D942B5BFE9F007235A6 /* libraries */,
 				CC711D032B5BF550007235A6 /* supports */,
 				CC711D1D2B5BF5C6007235A6 /* sources */,
+				16CA5DB5BC15CC52F70DAA5E /* terminus */,
 				CC8DDA972B66318E001C7C9E /* Frameworks */,
 			);
 			sourceTree = "<group>";
@@ -414,6 +535,73 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		16CA5DB5BC15CC52F70DAA5E /* terminus */ = {
+			isa = PBXGroup;
+			children = (
+				C3D02393D3EAEB86DDC10735 /* TerminusHUD.mm */,
+				5577FC2C162199FCD774ECEE /* CHRemote.m */,
+				37359A755ACFFBA13976F721 /* RemoteCall.m */,
+				69C507E6831FBEC93D2CC1B3 /* exc.m */,
+				A54D02A3596ED3180BB6D7AA /* findcachedataoff.m */,
+				F4EA85DFF8BB7E7B57E8E0C6 /* pac.m */,
+				96842F752F06F0955EE63274 /* thread.m */,
+				D8DE3ECE9003252AB50DDEE6 /* vm.m */,
+				B81C82DF9A93BBBE814EEC51 /* decrypt.m */,
+				324D2D2850F8A70F9974A7D0 /* krw_bridge.m */,
+				167A2FC5D1A302247C6574DB /* libkrw.m */,
+				D90B299C1ECB17FC30639541 /* offsets.m */,
+				6A8CBFB2D6E2FA962E446128 /* offsets_profile.m */,
+				9EC52B3C7B8A290E87F0FB8D /* apfs.m */,
+				3DC90A2D573801E4D019FE38 /* sbx.m */,
+				DDCBDEC344CAC29161B175F0 /* vfs.m */,
+				960BBF5257D8CA9395358B6C /* vnode.m */,
+				B75EA199C6B3296921B492FA /* persistence.m */,
+				24A6BDFC3BBDBF189182CAFA /* terminus_backend.m */,
+				4C2667C1FC42B2A3B7B7B667 /* terminus_ane_read.m */,
+				4471F8807E023D1CDE3F9004 /* terminus_ane_write.m */,
+				2C6F4F796DAFB6ADE6301264 /* terminus_api.m */,
+				E7E0DD086A3E3B88EA90C848 /* terminus_bulk.m */,
+				589794926D22AA091C96A037 /* terminus_hwx_layout.m */,
+				DB65C216DC19EA4526C084A5 /* terminus_krw.m */,
+				DBCE01BFEC06DA6BE1D06719 /* terminus_target.m */,
+				F5971536E2557A97B21393D0 /* terminus_transport.m */,
+				7231BE454D8B5D2933238110 /* terminus_util.m */,
+				27BBA8C32AC3034F6D295F82 /* utils.m */,
+				9A7FC46E86FDB596943476F0 /* xpf_fail.m */,
+				9CE945DD702F7A9442A54FEF /* f2leak_tpl.hwx */,
+				881EEF1ED97157A8E903EB17 /* f2leak_tpl_h13.hwx */,
+				D624C751CCC1CFADBA6E186C /* f2leak_tpl_h14.hwx */,
+				35CA9DD343A5AB09B103D878 /* f2leak_tpl_h15.hwx */,
+				B1A2EAFEC42918C7117AE35F /* f2leak_tpl_h16.hwx */,
+				DD1CE895F845D3990F001CDB /* f2leak_tpl_h18.hwx */,
+				BCB07BBAB4B205263F929DDE /* leak23.hwx */,
+				7670A107B106D333DB7AF90E /* leak23_h13.hwx */,
+				2F521C8B28B3146122343DCE /* leak23_h14.hwx */,
+				49ED2BF93578A97B287320AD /* leak23_h15.hwx */,
+				984FC8544F798D2CCAA6F420 /* leak23_h16.hwx */,
+				F0B6B0A8791B3099B3C15F30 /* leak23_h18.hwx */,
+				305F33C7DCD4B73CA495E7F9 /* read_h12_template.hwx */,
+				C2BCCB849A495B55611F950A /* read_h13_template.hwx */,
+				F52DB376F7BA0CD1184F4890 /* read_s10_template.hwx */,
+				72B6A8E0BEDDD31B2C3D6EB9 /* read_s4_template.hwx */,
+				858AAA727B1BC06D18DD9F86 /* read_s5_template.hwx */,
+				E0F813C63A8EAF1D3CA14F61 /* read_s6_template.hwx */,
+				19172C53FE4DC816A0583C5B /* read_s9_template.hwx */,
+				553F0AF3C51D604041FF5AB2 /* read_template.hwx */,
+				B09F127FDD0744F3711C7C68 /* write_exact6_template.hwx */,
+				03439D530DCE3253B213A463 /* write_max_template.hwx */,
+				FEC1DEF124D70D62ADF66069 /* zero_h12_template.hwx */,
+				0346D7FCE3C9F1680DE9C1C0 /* zero_h18_template.hwx */,
+				CF4331B27FADC22734C294C5 /* zero_s10_template.hwx */,
+				FA71A949CAE375A0A933C1CC /* zero_s4_template.hwx */,
+				A188ED270B1BC63B4747F179 /* zero_s5_template.hwx */,
+				B1C5BD5CE7A54CFA6CBEBB79 /* zero_s6_template.hwx */,
+				CBAB11E1EBDFD21DA6CA99EF /* zero_s9_template.hwx */,
+				87A3D863B716EAB38F70FE85 /* zero_template.hwx */,
+			);
+			name = terminus;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -508,6 +696,36 @@
 				CC2A77302B6AADB400796650 /* Settings.bundle in Resources */,
 				CC711D852B5BFCC4007235A6 /* Localizable.strings in Resources */,
 				CC711D112B5BF551007235A6 /* Assets.xcassets in Resources */,
+				93DF43930204834B9CFA4817 /* f2leak_tpl.hwx in Resources */,
+				A176076445E5B8DF847450A5 /* f2leak_tpl_h13.hwx in Resources */,
+				3E8DA7BB4035315E2BA5DB52 /* f2leak_tpl_h14.hwx in Resources */,
+				C8D4239BE99361A6FF13892E /* f2leak_tpl_h15.hwx in Resources */,
+				4C664CF18231E4BFB1CD2DC0 /* f2leak_tpl_h16.hwx in Resources */,
+				3220DAC887F01D453887EF7B /* f2leak_tpl_h18.hwx in Resources */,
+				4D5DD73A48AAC1DA2E2994EE /* leak23.hwx in Resources */,
+				6F2439362BA2A61D6BB87CB8 /* leak23_h13.hwx in Resources */,
+				5C638603655EA712F6BB5B6C /* leak23_h14.hwx in Resources */,
+				071CC4367044B1F63D7B8398 /* leak23_h15.hwx in Resources */,
+				21D7AED6E29FAC4CA1A2B14A /* leak23_h16.hwx in Resources */,
+				4C239B07D8E560C52F1E8AB7 /* leak23_h18.hwx in Resources */,
+				57CA40F1B1B0A3C66331616F /* read_h12_template.hwx in Resources */,
+				CAD383C68710DD1E59FC6EBB /* read_h13_template.hwx in Resources */,
+				8989036FEBA18A25E5B2EDEE /* read_s10_template.hwx in Resources */,
+				8F3897E3EF7CB65D8C685905 /* read_s4_template.hwx in Resources */,
+				A79F46A4239B7C2169E31247 /* read_s5_template.hwx in Resources */,
+				581871A61AEF80908C85DDD8 /* read_s6_template.hwx in Resources */,
+				A4A453210D06848661BBF120 /* read_s9_template.hwx in Resources */,
+				1A6EDF6BD84B6A97767DB56B /* read_template.hwx in Resources */,
+				C5B8EB2A8E748CEFF339FF9F /* write_exact6_template.hwx in Resources */,
+				FE190745A554490001E71682 /* write_max_template.hwx in Resources */,
+				8774E5CA8AFE5752EDE0C882 /* zero_h12_template.hwx in Resources */,
+				92F262CAC1A66E873062E310 /* zero_h18_template.hwx in Resources */,
+				AF2E99318B03128AAC38DCA8 /* zero_s10_template.hwx in Resources */,
+				8E40D71863076BA14470143B /* zero_s4_template.hwx in Resources */,
+				0DF6680A445A6D1BDC047234 /* zero_s5_template.hwx in Resources */,
+				9F76DC919B820D3AE8557752 /* zero_s6_template.hwx in Resources */,
+				8F09C68AF118929571813D4E /* zero_s9_template.hwx in Resources */,
+				F792DA20E55E2FEBA53504E5 /* zero_template.hwx in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -551,6 +769,7 @@
 				CC654E2D2DABD9C200D54F83 /* SPLarkTransitioningDelegate.swift in Sources */,
 				CC654E2E2DABD9C200D54F83 /* SPLarkSettingsCollectionViewCell.swift in Sources */,
 				CC654E2F2DABD9C200D54F83 /* HUDMainWindow.mm in Sources */,
+				4D2C07BA58CF47F2603A3895 /* TerminusHUD.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -591,6 +810,36 @@
 				CC711D5A2B5BF5C6007235A6 /* SPLarkTransitioningDelegate.swift in Sources */,
 				CC711D542B5BF5C6007235A6 /* SPLarkSettingsCollectionViewCell.swift in Sources */,
 				CC711D4C2B5BF5C6007235A6 /* HUDMainWindow.mm in Sources */,
+				4D2C07BA58CF47F2603A3895 /* TerminusHUD.mm in Sources */,
+				84ED1BA241BC7FD8D7B87E20 /* CHRemote.m in Sources */,
+				D2C639978DC7FE504261BA05 /* RemoteCall.m in Sources */,
+				81A653B4E902BCCD068B15E2 /* exc.m in Sources */,
+				C8DFE5863CA40293501FD270 /* findcachedataoff.m in Sources */,
+				89066319C0025F5B7E9D68E0 /* pac.m in Sources */,
+				6E7039553AD892E5035230FB /* thread.m in Sources */,
+				590EA54CFFF4459F88A9B09C /* vm.m in Sources */,
+				990393EDE84E7CCABA350FC0 /* decrypt.m in Sources */,
+				4D1680EAED358E939643E267 /* krw_bridge.m in Sources */,
+				F43CCB5A106526858FB814D3 /* libkrw.m in Sources */,
+				439B741192EE9A624573235F /* offsets.m in Sources */,
+				6C886C40064B137FCED8B1B0 /* offsets_profile.m in Sources */,
+				14969F6E1E0C4991846EE5EE /* apfs.m in Sources */,
+				CCD50A26E81C05311049E852 /* sbx.m in Sources */,
+				EA7B7AB35B2F784C37F74191 /* vfs.m in Sources */,
+				2229AD25299CF51E755A43D4 /* vnode.m in Sources */,
+				DD9D8176C299C1825B6999F5 /* persistence.m in Sources */,
+				1BA0711FBE19D0B82629F33E /* terminus_backend.m in Sources */,
+				3F6AA4886FF3B3E3BB2322CB /* terminus_ane_read.m in Sources */,
+				C7862F1521F1924EF0876F96 /* terminus_ane_write.m in Sources */,
+				BF863305B4104E084F726A81 /* terminus_api.m in Sources */,
+				8C4EE5540D7E0A1343851ADA /* terminus_bulk.m in Sources */,
+				8E95C4292AB0407A4DF5CABD /* terminus_hwx_layout.m in Sources */,
+				AE2FB9EDCA2A35748606FEA7 /* terminus_krw.m in Sources */,
+				3AD4BD1763F4E260E0C07F0B /* terminus_target.m in Sources */,
+				C2046866AC4182AC7B638975 /* terminus_transport.m in Sources */,
+				2BE623C5F981B10879995BDF /* terminus_util.m in Sources */,
+				881D4E7356A40925A0EAECC8 /* utils.m in Sources */,
+				72C28D99FDCE38C75F04225A /* xpf_fail.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -764,7 +1013,16 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				HEADER_SEARCH_PATHS = $THEOS/vendor/include;
+				HEADER_SEARCH_PATHS = (
+					"$(THEOS)/vendor/include",
+					"$(SRCROOT)/third_party/lara/kexploit",
+					"$(SRCROOT)/third_party/lara/kexploit/TaskRop",
+					"$(SRCROOT)/third_party/lara/kexploit/pe",
+					"$(SRCROOT)/third_party/lara/kexploit/terminus_runtime",
+					"$(SRCROOT)/third_party/lara/headers",
+					"$(SRCROOT)/third_party/lara/lib/choma",
+					"$(SRCROOT)/third_party/lara/classes/cyanide_home",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 2.0;
@@ -826,7 +1084,16 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				HEADER_SEARCH_PATHS = $THEOS/vendor/include;
+				HEADER_SEARCH_PATHS = (
+					"$(THEOS)/vendor/include",
+					"$(SRCROOT)/third_party/lara/kexploit",
+					"$(SRCROOT)/third_party/lara/kexploit/TaskRop",
+					"$(SRCROOT)/third_party/lara/kexploit/pe",
+					"$(SRCROOT)/third_party/lara/kexploit/terminus_runtime",
+					"$(SRCROOT)/third_party/lara/headers",
+					"$(SRCROOT)/third_party/lara/lib/choma",
+					"$(SRCROOT)/third_party/lara/classes/cyanide_home",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 2.0;
