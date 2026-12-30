@@ -34,7 +34,7 @@ static void HostWindowOnSpringBoard(UIWindow *window)
     log_debug(OS_LOG_DEFAULT, "SpringBoard hosted context %u level %.0f", contextId, windowLevel);
 }
 
-static UIWindow *MakeHUDWindow(void)
+static UIWindow *MakeHUDWindow(BOOL forSpringBoard)
 {
     UIWindowScene *scene = nil;
     if (@available(iOS 13.0, *)) {
@@ -57,11 +57,17 @@ static UIWindow *MakeHUDWindow(void)
         window = [[HUDMainWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
     }
     window.rootViewController = [[HUDRootViewController alloc] init];
-    window.windowLevel = 10000010.0;
     window.backgroundColor = [UIColor clearColor];
     window.userInteractionEnabled = NO;
-    window.hidden = NO;
-    [window makeKeyAndVisible];
+    if (forSpringBoard) {
+        window.windowLevel = 10000010.0;
+        window.hidden = NO;
+        [window makeKeyAndVisible];
+        HostWindowOnSpringBoard(window);
+    } else {
+        window.windowLevel = UIWindowLevelStatusBar + 1.0;
+        window.hidden = NO;
+    }
     return window;
 }
 
@@ -75,8 +81,7 @@ static UIWindow *MakeHUDWindow(void)
     if (gEmbeddedWindow) {
         gEmbeddedWindow.hidden = NO;
     } else {
-        gEmbeddedWindow = (HUDMainWindow *)MakeHUDWindow();
-        HostWindowOnSpringBoard(gEmbeddedWindow);
+        gEmbeddedWindow = (HUDMainWindow *)MakeHUDWindow(NO);
     }
     [@"1" writeToFile:[HUDPidPath() stringByAppendingString:@".embedded"]
            atomically:YES
@@ -96,9 +101,8 @@ static UIWindow *MakeHUDWindow(void)
     log_debug(OS_LOG_DEFAULT, "- [HUDMainApplicationDelegate application:%{public}@ didFinishLaunchingWithOptions:%{public}@]", application, launchOptions);
 
     _rootViewController = [[HUDRootViewController alloc] init];
-    self.window = MakeHUDWindow();
+    self.window = MakeHUDWindow(YES);
     self.window.rootViewController = _rootViewController;
-    HostWindowOnSpringBoard(self.window);
     _windowHostingController = [[objc_getClass("SBSAccessibilityWindowHostingController") alloc] init];
     return YES;
 }

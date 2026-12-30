@@ -142,11 +142,7 @@ void SetHUDEnabled(BOOL isEnabled)
         pid_t task_pid = 0;
         int rc = SpawnSelf(executablePath, "-hud", YES, &task_pid);
         if (rc != 0) {
-            log_debug(OS_LOG_DEFAULT, "TrollStore persona spawn failed (%s), retrying inside the app sandbox", strerror(rc));
-            rc = SpawnSelf(executablePath, "-hud", NO, &task_pid);
-        }
-        if (rc != 0) {
-            log_debug(OS_LOG_DEFAULT, "posix_spawn -hud failed (%s); presenting SpringBoard window in-process", strerror(rc));
+            log_debug(OS_LOG_DEFAULT, "persona spawn unavailable (%s); HUD stays inside the app, SpringBoard was not touched", strerror(rc));
             [HUDMainApplicationDelegate presentEmbeddedHUD];
             return;
         }
@@ -165,9 +161,6 @@ void SetHUDEnabled(BOOL isEnabled)
             rc = SpawnSelf(executablePath, "-exit", NO, &task_pid);
         }
         if (rc != 0) {
-            NSString *pidString = [NSString stringWithContentsOfFile:HUDPidPath() encoding:NSUTF8StringEncoding error:nil];
-            pid_t pid = (pid_t)[pidString intValue];
-            if (pid > 0 && pid != getpid()) kill(pid, SIGKILL);
             unlink(HUDPidPath().UTF8String);
             return;
         }
