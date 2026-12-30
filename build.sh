@@ -1,5 +1,5 @@
 #!/bin/sh
-set -o pipefail
+set -e
 
 # This script is used to build the TrollSpeed app and create a tipa file with Xcode.
 
@@ -20,6 +20,8 @@ if [ ! -d "$THEOS" ]; then
 fi
 
 # Build using Xcode
+LOG="$(pwd)/xcodebuild.log"
+set +e
 xcodebuild clean build archive \
 -scheme TrollSpeed \
 -project TrollSpeed.xcodeproj \
@@ -29,7 +31,14 @@ xcodebuild clean build archive \
 -archivePath TrollSpeed \
 CODE_SIGNING_ALLOWED=NO \
 IPHONEOS_DEPLOYMENT_TARGET=16.0 \
-THEOS="$THEOS" | xcpretty
+THEOS="$THEOS" >"$LOG" 2>&1
+status=$?
+set -e
+if [ "$status" -ne 0 ]; then
+    echo "----- xcodebuild errors -----"
+    grep -n -E "error:|fatal error:|undefined symbol|BUILD FAILED|ARCHIVE FAILED" "$LOG" | head -120
+    exit "$status"
+fi
 
 chmod 0644 Resources/Info.plist
 cp supports/entitlements.plist TrollSpeed.xcarchive/Products

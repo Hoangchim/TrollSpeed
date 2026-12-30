@@ -46,7 +46,8 @@ extension UIViewController {
         var safeArea = UIEdgeInsets.zero
         if #available(iOS 11.0, *) {
             if #available(iOS 13.0, *) {
-                safeArea = UIApplication.shared.windows.first?.safeAreaInsets ?? UIEdgeInsets.zero
+                let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+                safeArea = scene?.windows.first?.safeAreaInsets ?? UIEdgeInsets.zero
             } else {
                 safeArea = UIApplication.shared.keyWindow?.safeAreaInsets ?? UIEdgeInsets.zero
             }

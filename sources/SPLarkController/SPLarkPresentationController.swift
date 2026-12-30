@@ -58,7 +58,8 @@ class SPLarkPresentationController: UIPresentationController, UIGestureRecognize
     private var safeArea: UIEdgeInsets {
         if #available(iOS 11.0, *) {
             if #available(iOS 13.0, *) {
-                return UIApplication.shared.windows.first?.safeAreaInsets ?? UIEdgeInsets.zero
+                let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+                return scene?.windows.first?.safeAreaInsets ?? UIEdgeInsets.zero
             } else {
                 return UIApplication.shared.keyWindow?.safeAreaInsets ?? UIEdgeInsets.zero
             }

@@ -15,10 +15,10 @@ void TerminusSpeedStop(void) {}
 #import "CHRemote.h"
 
 #import <UIKit/UIKit.h>
+#import <pthread.h>
 #import <ifaddrs.h>
 #import <net/if.h>
-#import <net/if_dl.h>
-#import <pthread.h>
+#import <sys/socket.h>
 
 static pthread_mutex_t gLock = PTHREAD_MUTEX_INITIALIZER;
 static BOOL gWanted = NO;
