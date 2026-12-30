@@ -1,31 +1,94 @@
-//
-//  HUDMainApplicationDelegate.mm
-//  TrollSpeed
-//
-//  Created by Lessica on 2024/1/24.
-//
-
 #import <objc/runtime.h>
+#import <unistd.h>
 
 #import "HUDMainApplicationDelegate.h"
 #import "HUDMainWindow.h"
 #import "HUDRootViewController.h"
+#import "HUDHelper.h"
 
 #import "SBSAccessibilityWindowHostingController.h"
 #import "UIWindow+Private.h"
+
+static HUDMainWindow *gEmbeddedWindow = nil;
+
+static void HostWindowOnSpringBoard(UIWindow *window)
+{
+    if (!window) return;
+    id hosting = [[objc_getClass("SBSAccessibilityWindowHostingController") alloc] init];
+    if (!hosting) {
+        log_debug(OS_LOG_DEFAULT, "SpringBoard hosting controller missing");
+        return;
+    }
+    unsigned int contextId = [window _contextId];
+    double windowLevel = [window windowLevel];
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+    NSMethodSignature *signature = [NSMethodSignature signatureWithObjCTypes:"v@:Id"];
+    NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:signature];
+    [invocation setTarget:hosting];
+    [invocation setSelector:NSSelectorFromString(@"registerWindowWithContextID:atLevel:")];
+    [invocation setArgument:&contextId atIndex:2];
+    [invocation setArgument:&windowLevel atIndex:3];
+    [invocation invoke];
+#pragma clang diagnostic pop
+    log_debug(OS_LOG_DEFAULT, "SpringBoard hosted context %u level %.0f", contextId, windowLevel);
+}
+
+static UIWindow *MakeHUDWindow(void)
+{
+    UIWindowScene *scene = nil;
+    if (@available(iOS 13.0, *)) {
+        for (UIScene *candidate in UIApplication.sharedApplication.connectedScenes) {
+            if (![candidate isKindOfClass:[UIWindowScene class]]) continue;
+            UIWindowScene *windowScene = (UIWindowScene *)candidate;
+            if (windowScene.activationState == UISceneActivationStateForegroundActive ||
+                windowScene.activationState == UISceneActivationStateForegroundInactive) {
+                scene = windowScene;
+                break;
+            }
+            if (!scene) scene = windowScene;
+        }
+    }
+
+    HUDMainWindow *window = nil;
+    if (scene) {
+        window = [[HUDMainWindow alloc] initWithWindowScene:scene];
+    } else {
+        window = [[HUDMainWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+    }
+    window.rootViewController = [[HUDRootViewController alloc] init];
+    window.windowLevel = 10000010.0;
+    window.backgroundColor = [UIColor clearColor];
+    window.userInteractionEnabled = NO;
+    window.hidden = NO;
+    [window makeKeyAndVisible];
+    return window;
+}
 
 @implementation HUDMainApplicationDelegate {
     HUDRootViewController *_rootViewController;
     SBSAccessibilityWindowHostingController *_windowHostingController;
 }
 
-- (instancetype)init
++ (void)presentEmbeddedHUD
 {
-    if (self = [super init])
-    {
-        log_debug(OS_LOG_DEFAULT, "- [HUDMainApplicationDelegate init]");
+    if (gEmbeddedWindow) {
+        gEmbeddedWindow.hidden = NO;
+    } else {
+        gEmbeddedWindow = (HUDMainWindow *)MakeHUDWindow();
+        HostWindowOnSpringBoard(gEmbeddedWindow);
     }
-    return self;
+    [@"1" writeToFile:[HUDPidPath() stringByAppendingString:@".embedded"]
+           atomically:YES
+             encoding:NSUTF8StringEncoding
+                error:nil];
+    log_debug(OS_LOG_DEFAULT, "embedded HUD presented without TrollStore");
+}
+
++ (void)dismissEmbeddedHUD
+{
+    gEmbeddedWindow.hidden = YES;
+    unlink([[HUDPidPath() stringByAppendingString:@".embedded"] UTF8String]);
 }
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary <UIApplicationLaunchOptionsKey, id> *)launchOptions
@@ -33,30 +96,10 @@
     log_debug(OS_LOG_DEFAULT, "- [HUDMainApplicationDelegate application:%{public}@ didFinishLaunchingWithOptions:%{public}@]", application, launchOptions);
 
     _rootViewController = [[HUDRootViewController alloc] init];
-
-    self.window = [[HUDMainWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
-    [self.window setRootViewController:_rootViewController];
-    
-    [self.window setWindowLevel:10000010.0];
-    [self.window setHidden:NO];
-    [self.window makeKeyAndVisible];
-
+    self.window = MakeHUDWindow();
+    self.window.rootViewController = _rootViewController;
+    HostWindowOnSpringBoard(self.window);
     _windowHostingController = [[objc_getClass("SBSAccessibilityWindowHostingController") alloc] init];
-    unsigned int _contextId = [self.window _contextId];
-    double windowLevel = [self.window windowLevel];
-
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
-    // [_windowHostingController registerWindowWithContextID:_contextId atLevel:windowLevel];
-    NSMethodSignature *signature = [NSMethodSignature signatureWithObjCTypes:"v@:Id"];
-    NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:signature];
-    [invocation setTarget:_windowHostingController];
-    [invocation setSelector:NSSelectorFromString(@"registerWindowWithContextID:atLevel:")];
-    [invocation setArgument:&_contextId atIndex:2];
-    [invocation setArgument:&windowLevel atIndex:3];
-    [invocation invoke];
-#pragma clang diagnostic pop
-
     return YES;
 }
 

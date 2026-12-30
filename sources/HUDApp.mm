@@ -17,8 +17,6 @@
 #import "AXEventRepresentation.h"
 #import "UIApplication+Private.h"
 
-#define PID_PATH "/var/mobile/Library/Caches/ch.xxtou.hudapp.pid"
-
 static __used
 NSString *mDeviceModel(void) {
     struct utsname systemInfo;
@@ -109,12 +107,7 @@ int main(int argc, char *argv[])
             return UIApplicationMain(argc, argv, @"MainApplication", @"MainApplicationDelegate");
         }
 
-        NSString *pidPath;
-#if !TARGET_OS_SIMULATOR
-        pidPath = JBROOT_PATH_NSSTRING(@"" PID_PATH);
-#else
-        pidPath = [[[[NSFileManager defaultManager] URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject path] stringByAppendingPathComponent:@"ch.xxtou.hudapp.pid"];
-#endif
+        NSString *pidPath = HUDPidPath();
 
         if (strcmp(argv[1], "-hud") == 0)
         {
