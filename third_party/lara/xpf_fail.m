@@ -53,6 +53,12 @@ bool pfsec_contains_vmaddr(PFSection *section, uint64_t addr) {
     return false;
 }
 
+uint64_t pfsec_arm64_resolve_adrp_ldr_str_add_reference_auto(PFSection *section, uint64_t ldrStrAddAddr) {
+    (void)section;
+    (void)ldrStrAddAddr;
+    return 0;
+}
+
 bool grab_kernelcache(NSString *outPath) {
     (void)outPath;
     return false;

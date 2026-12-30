@@ -66,6 +66,9 @@
 #define remote_call_current_process_generation ch_remote_call_current_process_generation
 #define remote_call_uses_vphone_bridge ch_remote_call_uses_vphone_bridge
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -175,5 +178,9 @@ uint64_t remote_call_current_process_generation(void);
 bool     remote_call_uses_vphone_bridge(void);
 
 NS_ASSUME_NONNULL_END
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CHREMOTE_H */
