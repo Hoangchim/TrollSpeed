@@ -1,9 +1,7 @@
 name: Analyse Commands
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 env:
   THEOS: ''

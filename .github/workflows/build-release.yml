@@ -5,17 +5,23 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: tipa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   tipa:
     name: Build TrollSpeed tipa
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
 
     steps:
-      - name: Select Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: "16.4"
+      - name: Show Xcode
+        run: xcodebuild -version
 
       - name: Install ldid and xcpretty
         run: |
@@ -44,3 +50,16 @@ jobs:
           name: TrollSpeed-tipa
           path: packages/*.tipa
           if-no-files-found: error
+
+  retry-if-no-runner:
+    needs: tipa
+    if: always() && needs.tipa.result == 'cancelled' && github.run_attempt < 4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask GitHub for a Mac again
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "No macOS runner on attempt ${{ github.run_attempt }}. Waiting 2 minutes, then rerunning."
+          sleep 120
+          gh run rerun ${{ github.run_id }} --failed --repo ${{ github.repository }}
