@@ -1,4 +1,5 @@
 #!/bin/sh
+set -o pipefail
 
 # This script is used to build the TrollSpeed app and create a tipa file with Xcode.
 
