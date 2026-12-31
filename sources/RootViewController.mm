@@ -206,7 +206,7 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
     [self.backgroundView addSubview:_remoteButton];
     if (@available(iOS 15.0, *)) {
         UIButtonConfiguration *exploitConfig = [UIButtonConfiguration tintedButtonConfiguration];
-        exploitConfig.title = @"Run Exploit";
+        exploitConfig.title = @"Run Terminus";
         exploitConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
         _exploitButton.configuration = exploitConfig;
         UIButtonConfiguration *remoteConfig = [UIButtonConfiguration tintedButtonConfiguration];
@@ -214,7 +214,7 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
         remoteConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
         _remoteButton.configuration = remoteConfig;
     } else {
-        [_exploitButton setTitle:@"Run Exploit" forState:UIControlStateNormal];
+        [_exploitButton setTitle:@"Run Terminus" forState:UIControlStateNormal];
         [_remoteButton setTitle:@"Initialize RemoteCall" forState:UIControlStateNormal];
     }
     _exploitButton.translatesAutoresizingMaskIntoConstraints = NO;
@@ -732,7 +732,7 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
 }
 
 - (void)refreshToolButtons {
-    NSString *exploit = TerminusExploitReady() ? @"Exploit ready" : @"Run Exploit";
+    NSString *exploit = TerminusExploitReady() ? @"Terminus ready" : @"Run Terminus";
     NSString *remote = TerminusRemoteReady() ? @"RemoteCall ready" : @"Initialize RemoteCall";
     if (@available(iOS 15.0, *)) {
         UIButtonConfiguration *exploitConfig = _exploitButton.configuration;
@@ -747,15 +747,56 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
     }
 }
 
-- (void)tapExploitButton:(UIButton *)sender {
-    sender.enabled = NO;
+- (void)askRunTerminusFor:(NSString *)tool completion:(void (^)(BOOL go))completion {
+    if (self.presentedViewController) {
+        if (completion) completion(NO);
+        return;
+    }
+    NSString *msg = [NSString stringWithFormat:
+        @"%@ needs kernel access, and there is no active session.\n\nRun Terminus now? Only kernel access is acquired. It takes about 30–60 seconds; keep this app open in the foreground. A failed run can restart the device.",
+        tool ?: @"This action"];
+    UIAlertController *ac = [UIAlertController alertControllerWithTitle:@"Run Terminus?"
+                                                                message:msg
+                                                         preferredStyle:UIAlertControllerStyleAlert];
+    [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(__unused UIAlertAction *action) {
+        if (completion) completion(NO);
+    }]];
+    [ac addAction:[UIAlertAction actionWithTitle:@"Run Terminus" style:UIAlertActionStyleDefault handler:^(__unused UIAlertAction *action) {
+        if (completion) completion(YES);
+    }]];
+    [self presentViewController:ac animated:YES completion:nil];
+}
+
+- (void)startTerminusAndRemote:(void (^)(BOOL ready))done {
+    self.backgroundView.userInteractionEnabled = NO;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        TerminusRunExploit();
+        BOOL ok = TerminusExploitReady() || TerminusRunExploit();
+        if (ok && !TerminusRemoteReady()) ok = TerminusInitRemoteCall();
         dispatch_async(dispatch_get_main_queue(), ^{
-            sender.enabled = YES;
+            self.backgroundView.userInteractionEnabled = YES;
             [self refreshToolButtons];
+            if (done) done(ok);
         });
     });
+}
+
+- (void)tapExploitButton:(UIButton *)sender {
+    if (TerminusExploitReady()) {
+        [self refreshToolButtons];
+        return;
+    }
+    __weak typeof(self) weakSelf = self;
+    [self askRunTerminusFor:@"Run Terminus" completion:^(BOOL go) {
+        if (!go) return;
+        sender.enabled = NO;
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            TerminusRunExploit();
+            dispatch_async(dispatch_get_main_queue(), ^{
+                sender.enabled = YES;
+                [weakSelf refreshToolButtons];
+            });
+        });
+    }];
 }
 
 - (void)tapRemoteButton:(UIButton *)sender {
@@ -772,45 +813,22 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
 - (void)tapMainButton:(UIButton *)sender
 {
     log_debug(OS_LOG_DEFAULT, "- [RootViewController tapMainButton:%{public}@]", sender);
-
-    BOOL isNowEnabled = [self isHUDEnabled];
-    [self setHUDEnabled:!isNowEnabled];
-    isNowEnabled = !isNowEnabled;
-
-    if (isNowEnabled)
-    {
-        dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
-
-        [_impactFeedbackGenerator prepare];
-        int anyToken;
-        __weak typeof(self) weakSelf = self;
-        notify_register_dispatch(NOTIFY_LAUNCHED_HUD, &anyToken, dispatch_get_main_queue(), ^(int token) {
-            __strong typeof(weakSelf) strongSelf = weakSelf;
-            notify_cancel(token);
-            [strongSelf->_impactFeedbackGenerator impactOccurred];
-            dispatch_semaphore_signal(semaphore);
-        });
-
-        [self.backgroundView setUserInteractionEnabled:NO];
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-            intptr_t timedOut = dispatch_semaphore_wait(semaphore, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5.0 * NSEC_PER_SEC)));
-            dispatch_async(dispatch_get_main_queue(), ^{
-                if (timedOut) {
-                    log_error(OS_LOG_DEFAULT, "Timed out waiting for HUD to launch");
-                }
-                [self reloadMainButtonState];
-                [self.backgroundView setUserInteractionEnabled:YES];
-            });
-        });
+    BOOL turningOn = ![self isHUDEnabled];
+    void (^apply)(void) = ^{
+        [self setHUDEnabled:turningOn];
+        [self reloadMainButtonState];
+    };
+    if (TerminusRemoteReady()) {
+        apply();
+        return;
     }
-    else
-    {
-        [self.backgroundView setUserInteractionEnabled:NO];
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [self reloadMainButtonState];
-            [self.backgroundView setUserInteractionEnabled:YES];
-        });
-    }
+    __weak typeof(self) weakSelf = self;
+    [self askRunTerminusFor:(turningOn ? @"Open HUD" : @"Exit HUD") completion:^(BOOL go) {
+        if (!go || !weakSelf) return;
+        [weakSelf startTerminusAndRemote:^(BOOL ready) {
+            if (ready) apply();
+        }];
+    }];
 }
 
 - (void)tapSettingsButton:(UIButton *)sender
