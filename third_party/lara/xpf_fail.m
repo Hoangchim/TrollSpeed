@@ -12,8 +12,38 @@ int xpf_start_with_kernel_path(const char *path) {
 
 void xpf_stop(void) {}
 
+void xpf_item_register(const char *name, void *finder, void *ctx) {
+    (void)name;
+    (void)finder;
+    (void)ctx;
+}
+
 const char *xpf_get_error(void) {
     return "kernel patchfinder is not linked";
+}
+
+void xpf_set_error(const char *error, ...) {
+    (void)error;
+}
+
+void xpf_print_all_items(void) {}
+
+uint64_t xpfsec_decode_pointer(PFSection *section, uint64_t vmaddr, uint64_t value) {
+    (void)section;
+    (void)vmaddr;
+    (void)value;
+    return 0;
+}
+
+bool xpf_set_is_supported(const char *name) {
+    (void)name;
+    return false;
+}
+
+int xpf_offset_dictionary_add_set(xpc_object_t xdict, XPFSet *set) {
+    (void)xdict;
+    (void)set;
+    return -1;
 }
 
 uint64_t xpf_item_resolve(const char *name) {

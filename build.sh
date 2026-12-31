@@ -36,7 +36,7 @@ status=$?
 set -e
 if [ "$status" -ne 0 ]; then
     echo "----- xcodebuild errors -----"
-    grep -n -E "error:|fatal error:|undefined symbol|BUILD FAILED|ARCHIVE FAILED" "$LOG" | head -120
+    grep -n -E -i "error:|fatal error:|undefined symbol|undefined symbols|ld:|linker|duplicate symbol|symbol.*not found|BUILD FAILED|ARCHIVE FAILED" "$LOG" | head -240
     exit "$status"
 fi
 
