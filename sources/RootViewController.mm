@@ -14,6 +14,7 @@
 #import "RootViewController.h"
 #import "UIApplication+Private.h"
 #import "HUDRootViewController.h"
+#import "TerminusHUD.h"
 
 #define HUD_TRANSITION_DURATION 0.25
 
@@ -41,6 +42,9 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
     BOOL _isRemoteHUDActive;
     HUDRootViewController *_localHUDRootViewController;  // Only for debugging
     UIImpactFeedbackGenerator *_impactFeedbackGenerator;
+    UIButton *_exploitButton;
+    UIButton *_remoteButton;
+    UITextView *_logView;
 }
 
 + (void)setShouldToggleHUDAfterLaunch:(BOOL)flag
@@ -189,7 +193,58 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
     [_mainButton setTranslatesAutoresizingMaskIntoConstraints:NO];
     [NSLayoutConstraint activateConstraints:@[
         [_mainButton.centerXAnchor constraintEqualToAnchor:safeArea.centerXAnchor],
-        [_mainButton.centerYAnchor constraintEqualToAnchor:self.backgroundView.centerYAnchor],
+        [_mainButton.centerYAnchor constraintEqualToAnchor:self.backgroundView.centerYAnchor constant:-70.0f],
+    ]];
+
+    _exploitButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [_exploitButton setTintColor:[UIColor whiteColor]];
+    [_exploitButton addTarget:self action:@selector(tapExploitButton:) forControlEvents:UIControlEventTouchUpInside];
+    [self.backgroundView addSubview:_exploitButton];
+    _remoteButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [_remoteButton setTintColor:[UIColor whiteColor]];
+    [_remoteButton addTarget:self action:@selector(tapRemoteButton:) forControlEvents:UIControlEventTouchUpInside];
+    [self.backgroundView addSubview:_remoteButton];
+    if (@available(iOS 15.0, *)) {
+        UIButtonConfiguration *exploitConfig = [UIButtonConfiguration tintedButtonConfiguration];
+        exploitConfig.title = @"Run Exploit";
+        exploitConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+        _exploitButton.configuration = exploitConfig;
+        UIButtonConfiguration *remoteConfig = [UIButtonConfiguration tintedButtonConfiguration];
+        remoteConfig.title = @"Initialize RemoteCall";
+        remoteConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+        _remoteButton.configuration = remoteConfig;
+    } else {
+        [_exploitButton setTitle:@"Run Exploit" forState:UIControlStateNormal];
+        [_remoteButton setTitle:@"Initialize RemoteCall" forState:UIControlStateNormal];
+    }
+    _exploitButton.translatesAutoresizingMaskIntoConstraints = NO;
+    _remoteButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [_exploitButton.topAnchor constraintEqualToAnchor:_mainButton.bottomAnchor constant:18.0f],
+        [_exploitButton.centerXAnchor constraintEqualToAnchor:safeArea.centerXAnchor],
+        [_exploitButton.widthAnchor constraintGreaterThanOrEqualToConstant:180.0f],
+        [_remoteButton.topAnchor constraintEqualToAnchor:_exploitButton.bottomAnchor constant:10.0f],
+        [_remoteButton.centerXAnchor constraintEqualToAnchor:safeArea.centerXAnchor],
+        [_remoteButton.widthAnchor constraintGreaterThanOrEqualToConstant:220.0f],
+    ]];
+
+    _logView = [[UITextView alloc] init];
+    _logView.editable = NO;
+    _logView.selectable = YES;
+    _logView.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.55];
+    _logView.textColor = [UIColor whiteColor];
+    _logView.font = [UIFont monospacedSystemFontOfSize:10.0 weight:UIFontWeightRegular];
+    _logView.layer.cornerRadius = 10.0;
+    _logView.clipsToBounds = YES;
+    _logView.textContainerInset = UIEdgeInsetsMake(6, 6, 6, 6);
+    _logView.text = TerminusLogText();
+    [self.backgroundView addSubview:_logView];
+    _logView.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [_logView.trailingAnchor constraintEqualToAnchor:safeArea.trailingAnchor constant:-12.0f],
+        [_logView.bottomAnchor constraintEqualToAnchor:safeArea.bottomAnchor constant:-68.0f],
+        [_logView.widthAnchor constraintEqualToConstant:210.0f],
+        [_logView.heightAnchor constraintEqualToConstant:132.0f],
     ]];
 
     _settingsButton = [UIButton buttonWithType:UIButtonTypeSystem];
@@ -245,6 +300,8 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
     _impactFeedbackGenerator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
 
     [self registerNotifications];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(terminusLogChanged:) name:TerminusLogDidChangeNotification object:nil];
+    [self refreshToolButtons];
 }
 
 - (void)viewDidAppear:(BOOL)animated {
@@ -665,6 +722,51 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
         }
     }
     [self reloadModeButtonState];
+}
+
+- (void)terminusLogChanged:(NSNotification *)note {
+    _logView.text = TerminusLogText();
+    NSRange end = NSMakeRange(_logView.text.length, 0);
+    [_logView scrollRangeToVisible:end];
+    [self refreshToolButtons];
+}
+
+- (void)refreshToolButtons {
+    NSString *exploit = TerminusExploitReady() ? @"Exploit ready" : @"Run Exploit";
+    NSString *remote = TerminusRemoteReady() ? @"RemoteCall ready" : @"Initialize RemoteCall";
+    if (@available(iOS 15.0, *)) {
+        UIButtonConfiguration *exploitConfig = _exploitButton.configuration;
+        exploitConfig.title = exploit;
+        _exploitButton.configuration = exploitConfig;
+        UIButtonConfiguration *remoteConfig = _remoteButton.configuration;
+        remoteConfig.title = remote;
+        _remoteButton.configuration = remoteConfig;
+    } else {
+        [_exploitButton setTitle:exploit forState:UIControlStateNormal];
+        [_remoteButton setTitle:remote forState:UIControlStateNormal];
+    }
+}
+
+- (void)tapExploitButton:(UIButton *)sender {
+    sender.enabled = NO;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        TerminusRunExploit();
+        dispatch_async(dispatch_get_main_queue(), ^{
+            sender.enabled = YES;
+            [self refreshToolButtons];
+        });
+    });
+}
+
+- (void)tapRemoteButton:(UIButton *)sender {
+    sender.enabled = NO;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        TerminusInitRemoteCall();
+        dispatch_async(dispatch_get_main_queue(), ^{
+            sender.enabled = YES;
+            [self refreshToolButtons];
+        });
+    });
 }
 
 - (void)tapMainButton:(UIButton *)sender

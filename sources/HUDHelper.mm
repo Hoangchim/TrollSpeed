@@ -144,10 +144,14 @@ void SetHUDEnabled(BOOL isEnabled)
         pid_t task_pid = 0;
         int rc = SpawnSelf(executablePath, "-hud", YES, &task_pid);
         if (rc != 0) {
-            log_debug(OS_LOG_DEFAULT, "persona spawn unavailable (%s); trying Terminus SpringBoard label", strerror(rc));
-            if (!TerminusSpeedStart()) {
-                log_debug(OS_LOG_DEFAULT, "Terminus HUD unavailable; staying inside the app");
-                [HUDMainApplicationDelegate presentEmbeddedHUD];
+            log_debug(OS_LOG_DEFAULT, "persona spawn unavailable (%s); using SpringBoard RemoteCall", strerror(rc));
+            if (isEnabled) {
+                if (!TerminusSpeedStart()) {
+                    log_debug(OS_LOG_DEFAULT, "Performance HUD not set");
+                }
+            } else {
+                TerminusSpeedStop();
+                [HUDMainApplicationDelegate dismissEmbeddedHUD];
             }
             return;
         }
