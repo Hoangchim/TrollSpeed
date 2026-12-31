@@ -25,6 +25,8 @@ void TerminusSpeedStop(void) {}
 #import <notify.h>
 #import <pthread.h>
 #import <unistd.h>
+#import <ifaddrs.h>
+#import <net/if.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -48,6 +50,12 @@ static NSMutableArray<NSString *> *gLines = nil;
 static BOOL gWanted = NO;
 static BOOL gExploit = NO;
 static RemoteCall *gProc = nil;
+static uint64_t gWin = 0;
+static uint64_t gLabel = 0;
+static NSTimer *gTimer = nil;
+static uint64_t gPrevUp = 0;
+static uint64_t gPrevDown = 0;
+static BOOL gHaveBase = NO;
 
 static void Note(NSString *message) {
     NSLog(@"[TerminusHUD] %@", message);
@@ -127,6 +135,10 @@ static BOOL ApplyPerformanceHUD(RemoteCall *proc, int selection) {
 }
 
 static void CloseSessionLocked(NSString *why) {
+    if (gTimer) {
+        [gTimer invalidate];
+        gTimer = nil;
+    }
     if (gProc) {
         ch_remote_set_session(nil);
         [gProc destroyRemoteCall];
@@ -134,7 +146,136 @@ static void CloseSessionLocked(NSString *why) {
     }
     if (gExploit || ds_is_ready()) ds_fini();
     gExploit = NO;
+    gHaveBase = NO;
     if (why.length) Note(why);
+}
+
+static NSString *RateText(uint64_t bytes) {
+    if (bytes < 1024ull) return @"0 KB/s";
+    if (bytes < 1024ull * 1024ull) return [NSString stringWithFormat:@"%.0f KB/s", bytes / 1024.0];
+    return [NSString stringWithFormat:@"%.2f MB/s", bytes / (1024.0 * 1024.0)];
+}
+
+static void SampleSpeed(uint64_t *up, uint64_t *down) {
+    struct ifaddrs *list = NULL;
+    *up = 0;
+    *down = 0;
+    if (getifaddrs(&list) != 0) return;
+    for (struct ifaddrs *ifa = list; ifa; ifa = ifa->ifa_next) {
+        if (!ifa->ifa_name || !ifa->ifa_addr || !ifa->ifa_data) continue;
+        if (ifa->ifa_addr->sa_family != AF_LINK) continue;
+        if (!(ifa->ifa_flags & IFF_UP) && !(ifa->ifa_flags & IFF_RUNNING)) continue;
+        if (strncmp(ifa->ifa_name, "en", 2) && strncmp(ifa->ifa_name, "pdp_ip", 6)) continue;
+        struct if_data *data = (struct if_data *)ifa->ifa_data;
+        *down += data->ifi_ibytes;
+        *up += data->ifi_obytes;
+    }
+    freeifaddrs(list);
+}
+
+static BOOL SetSpeedText(NSString *text) {
+    if (!gLabel || !gProc) return NO;
+    ch_remote_set_session(gProc);
+    uint64_t str = r_nsstr_retained(text.UTF8String);
+    if (!str) return NO;
+    r_msg2_main(gLabel, "setText:", str, 0, 0, 0);
+    return r_last_main_ok();
+}
+
+static void SpeedTick(void) {
+    pthread_mutex_lock(&gLock);
+    if (!gProc || !gLabel || gProc.isBroken) {
+        pthread_mutex_unlock(&gLock);
+        return;
+    }
+    uint64_t up = 0, down = 0;
+    SampleSpeed(&up, &down);
+    uint64_t upDiff = 0, downDiff = 0;
+    if (gHaveBase) {
+        if (up > gPrevUp) upDiff = up - gPrevUp;
+        if (down > gPrevDown) downDiff = down - gPrevDown;
+    }
+    gPrevUp = up;
+    gPrevDown = down;
+    gHaveBase = YES;
+    NSString *text = [NSString stringWithFormat:@"▲ %@\t▼ %@", RateText(upDiff), RateText(downDiff)];
+    SetSpeedText(text);
+    pthread_mutex_unlock(&gLock);
+}
+
+static BOOL InstallSpeedHUD(RemoteCall *proc) {
+    ch_remote_set_session(proc);
+    uint64_t screen = r_msg2_main(r_class("UIScreen"), "mainScreen", 0, 0, 0, 0);
+    CGRect bounds = CGRectZero;
+    if (!screen || !r_msg2_main_struct_ret(screen, "bounds", &bounds, sizeof(bounds), NULL, 0, NULL, 0, NULL, 0, NULL, 0)) {
+        bounds = CGRectMake(0, 0, 390, 844);
+    }
+    CGFloat width = 168;
+    CGFloat height = 16;
+    CGRect frame = CGRectMake((bounds.size.width - width) / 2.0, 54, width, height);
+    uint64_t win = r_msg2_main(r_class("UIWindow"), "alloc", 0, 0, 0, 0);
+    win = r_msg2_main_raw(win, "initWithFrame:", &frame, sizeof(frame), NULL, 0, NULL, 0, NULL, 0);
+    if (!win) {
+        Note(@"không tạo được cửa sổ SpringBoard");
+        return NO;
+    }
+    double level = 10000010.0;
+    r_msg2_main_raw(win, "setWindowLevel:", &level, sizeof(level), NULL, 0, NULL, 0, NULL, 0);
+    r_msg2_main(win, "setUserInteractionEnabled:", 0, 0, 0, 0);
+    r_msg2_main(win, "setOpaque:", 0, 0, 0, 0);
+    double z = 0;
+    uint64_t clear = r_msg2_main_raw(r_class("UIColor"), "colorWithWhite:alpha:", &z, sizeof(z), &z, sizeof(z), NULL, 0, NULL, 0);
+    r_msg2_main(win, "setBackgroundColor:", clear, 0, 0, 0);
+
+    CGRect labelFrame = CGRectMake(0, 0, width, height);
+    uint64_t label = r_msg2_main(r_class("UILabel"), "alloc", 0, 0, 0, 0);
+    label = r_msg2_main_raw(label, "initWithFrame:", &labelFrame, sizeof(labelFrame), NULL, 0, NULL, 0, NULL, 0);
+    if (!label) {
+        Note(@"không tạo được nhãn tốc độ");
+        return NO;
+    }
+    double white = 1;
+    uint64_t fg = r_msg2_main_raw(r_class("UIColor"), "colorWithWhite:alpha:", &white, sizeof(white), &white, sizeof(white), NULL, 0, NULL, 0);
+    double bgA = 0.55;
+    uint64_t bg = r_msg2_main_raw(r_class("UIColor"), "colorWithWhite:alpha:", &z, sizeof(z), &bgA, sizeof(bgA), NULL, 0, NULL, 0);
+    r_msg2_main(label, "setTextColor:", fg, 0, 0, 0);
+    r_msg2_main(label, "setBackgroundColor:", bg, 0, 0, 0);
+    r_msg2_main(label, "setTextAlignment:", 1, 0, 0, 0);
+    r_msg2_main(label, "setClipsToBounds:", 1, 0, 0, 0);
+    double fontSize = 8;
+    uint64_t font = r_msg2_main_raw(r_class("UIFont"), "boldSystemFontOfSize:", &fontSize, sizeof(fontSize), NULL, 0, NULL, 0, NULL, 0);
+    r_msg2_main(label, "setFont:", font, 0, 0, 0);
+    uint64_t layer = r_msg2_main(label, "layer", 0, 0, 0, 0);
+    double radius = 4;
+    if (layer) r_msg2_main_raw(layer, "setCornerRadius:", &radius, sizeof(radius), NULL, 0, NULL, 0, NULL, 0);
+    uint64_t hello = r_nsstr_retained("▲ 0 KB/s\t▼ 0 KB/s");
+    r_msg2_main(label, "setText:", hello, 0, 0, 0);
+    r_msg2_main(win, "addSubview:", label, 0, 0, 0);
+    r_msg2_main(win, "setHidden:", 0, 0, 0, 0);
+    if (!r_last_main_ok()) {
+        Note(@"SpringBoard không nhận nhãn tốc độ");
+        return NO;
+    }
+    gWin = win;
+    gLabel = label;
+    gHaveBase = NO;
+    Note(@"HUD TrollSpeed đã gắn trên SpringBoard");
+    return YES;
+}
+
+static void RemoveSpeedHUD(void) {
+    if (gTimer) {
+        [gTimer invalidate];
+        gTimer = nil;
+    }
+    if (gProc && gWin) {
+        ch_remote_set_session(gProc);
+        r_msg2_main(gWin, "setHidden:", 1, 0, 0, 0);
+        r_msg2_main(gWin, "removeFromSuperview", 0, 0, 0, 0);
+    }
+    gWin = 0;
+    gLabel = 0;
+    gHaveBase = NO;
 }
 
 BOOL TerminusExploitReady(void) {
@@ -311,8 +452,15 @@ BOOL TerminusSpeedStart(void) {
         pthread_mutex_unlock(&gLock);
         return NO;
     }
-    BOOL ok = ApplyPerformanceHUD(gProc, 0);
-    if (ok) Remember(YES);
+    ApplyPerformanceHUD(gProc, -1);
+    BOOL ok = InstallSpeedHUD(gProc);
+    if (ok) {
+        Remember(YES);
+        gTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(__unused NSTimer *t) {
+            SpeedTick();
+        }];
+        Note(@"HUD tốc độ TrollSpeed. Thoát app vẫn còn chữ cuối.");
+    }
     WakeButton();
     pthread_mutex_unlock(&gLock);
     return ok;
@@ -325,7 +473,10 @@ void TerminusSpeedStop(void) {
         pthread_mutex_unlock(&gLock);
         return;
     }
-    if (ApplyPerformanceHUD(gProc, -1)) Remember(NO);
+    RemoveSpeedHUD();
+    ApplyPerformanceHUD(gProc, -1);
+    Remember(NO);
+    Note(@"đã tắt HUD TrollSpeed");
     WakeButton();
     pthread_mutex_unlock(&gLock);
 }
