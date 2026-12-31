@@ -108,6 +108,7 @@
 		F43CCB5A106526858FB814D3 /* libkrw.m in Sources */ = {isa = PBXBuildFile; fileRef = 167A2FC5D1A302247C6574DB /* libkrw.m */; };
 		439B741192EE9A624573235F /* offsets.m in Sources */ = {isa = PBXBuildFile; fileRef = D90B299C1ECB17FC30639541 /* offsets.m */; };
 		6C886C40064B137FCED8B1B0 /* offsets_profile.m in Sources */ = {isa = PBXBuildFile; fileRef = 6A8CBFB2D6E2FA962E446128 /* offsets_profile.m */; };
+		A17E4C0D9B2F4A61C0D8E3F1 /* ProfileVerify.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17E4C0D9B2F4A61C0D8E3F2 /* ProfileVerify.swift */; };
 		14969F6E1E0C4991846EE5EE /* apfs.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EC52B3C7B8A290E87F0FB8D /* apfs.m */; };
 		CCD50A26E81C05311049E852 /* sbx.m in Sources */ = {isa = PBXBuildFile; fileRef = 3DC90A2D573801E4D019FE38 /* sbx.m */; };
 		EA7B7AB35B2F784C37F74191 /* vfs.m in Sources */ = {isa = PBXBuildFile; fileRef = DDCBDEC344CAC29161B175F0 /* vfs.m */; };
@@ -272,6 +273,7 @@
 		167A2FC5D1A302247C6574DB /* libkrw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/libkrw.m"; sourceTree = SOURCE_ROOT; };
 		D90B299C1ECB17FC30639541 /* offsets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/offsets.m"; sourceTree = SOURCE_ROOT; };
 		6A8CBFB2D6E2FA962E446128 /* offsets_profile.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/offsets_profile.m"; sourceTree = SOURCE_ROOT; };
+		F17E4C0D9B2F4A61C0D8E3F2 /* ProfileVerify.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "third_party/lara/kexploit/ProfileVerify.swift"; sourceTree = SOURCE_ROOT; };
 		9EC52B3C7B8A290E87F0FB8D /* apfs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/pe/apfs.m"; sourceTree = SOURCE_ROOT; };
 		3DC90A2D573801E4D019FE38 /* sbx.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/pe/sbx.m"; sourceTree = SOURCE_ROOT; };
 		DDCBDEC344CAC29161B175F0 /* vfs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "third_party/lara/kexploit/pe/vfs.m"; sourceTree = SOURCE_ROOT; };
@@ -551,6 +553,7 @@
 				167A2FC5D1A302247C6574DB /* libkrw.m */,
 				D90B299C1ECB17FC30639541 /* offsets.m */,
 				6A8CBFB2D6E2FA962E446128 /* offsets_profile.m */,
+				F17E4C0D9B2F4A61C0D8E3F2 /* ProfileVerify.swift */,
 				9EC52B3C7B8A290E87F0FB8D /* apfs.m */,
 				3DC90A2D573801E4D019FE38 /* sbx.m */,
 				DDCBDEC344CAC29161B175F0 /* vfs.m */,
@@ -823,6 +826,7 @@
 				F43CCB5A106526858FB814D3 /* libkrw.m in Sources */,
 				439B741192EE9A624573235F /* offsets.m in Sources */,
 				6C886C40064B137FCED8B1B0 /* offsets_profile.m in Sources */,
+				A17E4C0D9B2F4A61C0D8E3F1 /* ProfileVerify.swift in Sources */,
 				14969F6E1E0C4991846EE5EE /* apfs.m in Sources */,
 				CCD50A26E81C05311049E852 /* sbx.m in Sources */,
 				EA7B7AB35B2F784C37F74191 /* vfs.m in Sources */,
