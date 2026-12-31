@@ -17,6 +17,7 @@ void TerminusSpeedStop(void) {}
 #import "krw_bridge.h"
 #import "libkrw.h"
 #import "offsets.h"
+#import "offsets_profile.h"
 #import "utils.h"
 #import "CHRemote.h"
 
@@ -150,6 +151,73 @@ BOOL TerminusRemoteReady(void) {
     return on;
 }
 
+static BOOL FetchSignedProfile(void) {
+    const char *machine = lara_profile_current_machine();
+    const char *build = lara_profile_current_build();
+    const char *uuid = lara_profile_current_kernel_uuid();
+    Note([NSString stringWithFormat:@"máy %s / %s", machine, build]);
+    if (uuid && uuid[0]) Note([NSString stringWithFormat:@"kernel %@", uuid]);
+    if (lara_profile_supported(machine, build)) {
+        Note(@"profile đã ký có trong cache");
+        return YES;
+    }
+    NSString *m = [NSString stringWithUTF8String:machine ?: ""];
+    NSString *b = [NSString stringWithUTF8String:build ?: ""];
+    NSCharacterSet *allowed = [NSCharacterSet URLPathAllowedCharacterSet];
+    NSString *em = [m stringByAddingPercentEncodingWithAllowedCharacters:allowed];
+    NSString *eb = [b stringByAddingPercentEncodingWithAllowedCharacters:allowed];
+    NSArray<NSString *> *bases = @[
+        @"https://lara-f2-profiles.pages.dev/v1",
+        @"https://lara-f2.pages.dev/v1",
+    ];
+    for (NSString *base in bases) {
+        NSString *urlStr = [NSString stringWithFormat:@"%@/profile/%@/%@.json", base, em, eb];
+        Note([NSString stringWithFormat:@"tải %@", urlStr]);
+        NSURL *url = [NSURL URLWithString:urlStr];
+        if (!url) continue;
+        dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+        __block NSData *body = nil;
+        __block NSInteger status = 0;
+        __block NSString *netErr = nil;
+        NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+        cfg.timeoutIntervalForRequest = 20;
+        cfg.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+        NSURLSession *session = [NSURLSession sessionWithConfiguration:cfg];
+        [[session dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *resp, NSError *error) {
+            if ([resp isKindOfClass:[NSHTTPURLResponse class]]) status = ((NSHTTPURLResponse *)resp).statusCode;
+            body = data;
+            netErr = error.localizedDescription;
+            dispatch_semaphore_signal(sem);
+        }] resume];
+        if (dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, 25 * NSEC_PER_SEC)) != 0) {
+            [session invalidateAndCancel];
+            Note(@"tải profile quá giờ");
+            continue;
+        }
+        [session finishTasksAndInvalidate];
+        if (status != 200 || body.length == 0) {
+            Note([NSString stringWithFormat:@"HTTP %ld %@", (long)status, netErr ?: @"không có profile cho bản này"]);
+            continue;
+        }
+        char err[160] = {0};
+        if (!lara_profile_verify_signed_bytes((const uint8_t *)body.bytes, body.length, machine, build, false, err, sizeof(err))) {
+            Note([NSString stringWithFormat:@"từ chối profile: %s", err[0] ? err : "chữ ký sai"]);
+            continue;
+        }
+        lara_profile_cache_dir();
+        NSString *path = [NSString stringWithUTF8String:lara_profile_cached_path(machine, build)];
+        NSError *writeErr = nil;
+        if (![body writeToFile:path options:NSDataWritingAtomic error:&writeErr]) {
+            Note([NSString stringWithFormat:@"không ghi cache: %@", writeErr.localizedDescription ?: @"?"]);
+            return NO;
+        }
+        Note(@"profile hợp lệ, đã lưu");
+        return YES;
+    }
+    Note(@"không có profile đã ký cho máy này. Không chạy exploit.");
+    return NO;
+}
+
 BOOL TerminusRunExploit(void) {
     pthread_mutex_lock(&gLock);
     if (gExploit && ds_is_ready()) {
@@ -157,11 +225,13 @@ BOOL TerminusRunExploit(void) {
         pthread_mutex_unlock(&gLock);
         return YES;
     }
+    pthread_mutex_unlock(&gLock);
     if (!VersionIsSupported()) {
         Note([NSString stringWithFormat:@"iOS %@ ngoài 27.0–27.2.1, không chạy", UIDevice.currentDevice.systemVersion]);
-        pthread_mutex_unlock(&gLock);
         return NO;
     }
+    if (!FetchSignedProfile()) return NO;
+    pthread_mutex_lock(&gLock);
     Note(@"Run Exploit…");
     offsets_init();
     ds_set_log_callback(OnExploitLog);
