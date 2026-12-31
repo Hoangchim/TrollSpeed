@@ -728,7 +728,6 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
     _logView.text = TerminusLogText();
     NSRange end = NSMakeRange(_logView.text.length, 0);
     [_logView scrollRangeToVisible:end];
-    [self refreshToolButtons];
 }
 
 - (void)refreshToolButtons {
@@ -768,12 +767,10 @@ static const CGFloat _gAuthorLabelBottomConstraintConstantRegular = -80.f;
 }
 
 - (void)startTerminusAndRemote:(void (^)(BOOL ready))done {
-    self.backgroundView.userInteractionEnabled = NO;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         BOOL ok = TerminusExploitReady() || TerminusRunExploit();
         if (ok && !TerminusRemoteReady()) ok = TerminusInitRemoteCall();
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.backgroundView.userInteractionEnabled = YES;
             [self refreshToolButtons];
             if (done) done(ok);
         });

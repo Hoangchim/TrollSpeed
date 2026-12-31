@@ -27,6 +27,10 @@ void TerminusSpeedStop(void) {}
 #import <unistd.h>
 #import <ifaddrs.h>
 #import <net/if.h>
+#import <dlfcn.h>
+#import <time.h>
+#import <objc/runtime.h>
+#import <objc/message.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -49,23 +53,30 @@ static pthread_mutex_t gLogLock = PTHREAD_MUTEX_INITIALIZER;
 static NSMutableArray<NSString *> *gLines = nil;
 static BOOL gWanted = NO;
 static BOOL gExploit = NO;
+static BOOL gRunBusy = NO;
 static RemoteCall *gProc = nil;
 static uint64_t gWin = 0;
 static uint64_t gLabel = 0;
-static NSTimer *gTimer = nil;
+static pthread_t gSpeedThread;
+static BOOL gSpeedThreadOn = NO;
 static uint64_t gPrevUp = 0;
 static uint64_t gPrevDown = 0;
 static BOOL gHaveBase = NO;
+static id gKeepPlayer = nil;
+static UIBackgroundTaskIdentifier gBgTask = UIBackgroundTaskInvalid;
 
 static void Note(NSString *message) {
     NSLog(@"[TerminusHUD] %@", message);
-    NSDateFormatter *fmt = [[NSDateFormatter alloc] init];
-    fmt.dateFormat = @"HH:mm:ss";
-    NSString *line = [NSString stringWithFormat:@"%@ %@", [fmt stringFromDate:[NSDate date]], message];
+    time_t now = time(NULL);
+    struct tm parts;
+    localtime_r(&now, &parts);
+    char stamp[16];
+    snprintf(stamp, sizeof(stamp), "%02d:%02d:%02d", parts.tm_hour, parts.tm_min, parts.tm_sec);
+    NSString *line = [NSString stringWithFormat:@"%s %@", stamp, message];
     pthread_mutex_lock(&gLogLock);
     if (!gLines) gLines = [NSMutableArray array];
     [gLines addObject:line];
-    while (gLines.count > 30) [gLines removeObjectAtIndex:0];
+    while (gLines.count > 40) [gLines removeObjectAtIndex:0];
     pthread_mutex_unlock(&gLogLock);
     dispatch_async(dispatch_get_main_queue(), ^{
         [[NSNotificationCenter defaultCenter] postNotificationName:TerminusLogDidChangeNotification object:nil];
@@ -135,10 +146,7 @@ static BOOL ApplyPerformanceHUD(RemoteCall *proc, int selection) {
 }
 
 static void CloseSessionLocked(NSString *why) {
-    if (gTimer) {
-        [gTimer invalidate];
-        gTimer = nil;
-    }
+    gWanted = NO;
     if (gProc) {
         ch_remote_set_session(nil);
         [gProc destroyRemoteCall];
@@ -148,6 +156,100 @@ static void CloseSessionLocked(NSString *why) {
     gExploit = NO;
     gHaveBase = NO;
     if (why.length) Note(why);
+}
+
+static void KeepAliveStop(void) {
+    if (gKeepPlayer) {
+        ((void (*)(id, SEL))objc_msgSend)(gKeepPlayer, sel_registerName("stop"));
+        gKeepPlayer = nil;
+    }
+    Class sessionCls = NSClassFromString(@"AVAudioSession");
+    if (sessionCls) {
+        id session = ((id (*)(Class, SEL))objc_msgSend)(sessionCls, sel_registerName("sharedInstance"));
+        ((void (*)(id, SEL, BOOL, NSUInteger, NSError **))objc_msgSend)(
+            session, sel_registerName("setActive:withOptions:error:"), NO, (NSUInteger)1, NULL);
+    }
+    if (gBgTask != UIBackgroundTaskInvalid) {
+        [UIApplication.sharedApplication endBackgroundTask:gBgTask];
+        gBgTask = UIBackgroundTaskInvalid;
+    }
+}
+
+static BOOL KeepAliveStart(void) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        dlopen("/System/Library/Frameworks/AVFAudio.framework/AVFAudio", RTLD_NOW);
+        dlopen("/System/Library/Frameworks/AVFoundation.framework/AVFoundation", RTLD_NOW);
+    });
+    Class sessionCls = NSClassFromString(@"AVAudioSession");
+    Class playerCls = NSClassFromString(@"AVAudioPlayer");
+    if (!sessionCls || !playerCls) {
+        Note(@"không mở được audio giữ nền");
+        return NO;
+    }
+    id session = ((id (*)(Class, SEL))objc_msgSend)(sessionCls, sel_registerName("sharedInstance"));
+    NSError *err = nil;
+    BOOL categoryOK = ((BOOL (*)(id, SEL, id, NSUInteger, NSError **))objc_msgSend)(
+        session, sel_registerName("setCategory:withOptions:error:"),
+        @"AVAudioSessionCategoryPlayback", (NSUInteger)1, &err);
+    if (!categoryOK) {
+        Note([NSString stringWithFormat:@"audio session lỗi: %@", err.localizedDescription ?: @"?"]);
+        return NO;
+    }
+    if (!((BOOL (*)(id, SEL, BOOL, NSError **))objc_msgSend)(session, sel_registerName("setActive:error:"), YES, &err)) {
+        Note([NSString stringWithFormat:@"không kích hoạt audio: %@", err.localizedDescription ?: @"?"]);
+        return NO;
+    }
+    if (!gKeepPlayer) {
+        const uint32_t rate = 8000, dataSize = rate * 2;
+        NSMutableData *wav = [NSMutableData dataWithCapacity:44 + dataSize];
+        [wav appendBytes:"RIFF" length:4];
+        uint32_t chunk = CFSwapInt32HostToLittle(36 + dataSize);
+        [wav appendBytes:&chunk length:4];
+        [wav appendBytes:"WAVEfmt " length:8];
+        uint32_t sixteen = CFSwapInt32HostToLittle(16);
+        uint16_t one = CFSwapInt16HostToLittle(1);
+        uint32_t rateLE = CFSwapInt32HostToLittle(rate);
+        uint32_t byteRate = CFSwapInt32HostToLittle(rate * 2);
+        uint16_t align = CFSwapInt16HostToLittle(2);
+        uint16_t bits = CFSwapInt16HostToLittle(16);
+        uint32_t dataLE = CFSwapInt32HostToLittle(dataSize);
+        [wav appendBytes:&sixteen length:4];
+        [wav appendBytes:&one length:2];
+        [wav appendBytes:&one length:2];
+        [wav appendBytes:&rateLE length:4];
+        [wav appendBytes:&byteRate length:4];
+        [wav appendBytes:&align length:2];
+        [wav appendBytes:&bits length:2];
+        [wav appendBytes:"data" length:4];
+        [wav appendBytes:&dataLE length:4];
+        [wav appendData:[NSMutableData dataWithLength:dataSize]];
+        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"ts_keepalive.wav"];
+        if (![wav writeToFile:path atomically:YES]) return NO;
+        err = nil;
+        gKeepPlayer = ((id (*)(id, SEL, id, NSError **))objc_msgSend)(
+            [playerCls alloc], sel_registerName("initWithContentsOfURL:error:"),
+            [NSURL fileURLWithPath:path], &err);
+        if (!gKeepPlayer) {
+            Note([NSString stringWithFormat:@"audio player lỗi: %@", err.localizedDescription ?: @"?"]);
+            return NO;
+        }
+        ((void (*)(id, SEL, NSInteger))objc_msgSend)(gKeepPlayer, sel_registerName("setNumberOfLoops:"), (NSInteger)-1);
+        ((void (*)(id, SEL, float))objc_msgSend)(gKeepPlayer, sel_registerName("setVolume:"), 0.0f);
+    }
+    BOOL playing = ((BOOL (*)(id, SEL))objc_msgSend)(gKeepPlayer, sel_registerName("isPlaying"));
+    if (!playing && !((BOOL (*)(id, SEL))objc_msgSend)(gKeepPlayer, sel_registerName("play"))) {
+        Note(@"audio giữ nền không phát được");
+        return NO;
+    }
+    if (gBgTask == UIBackgroundTaskInvalid) {
+        gBgTask = [UIApplication.sharedApplication beginBackgroundTaskWithName:@"TrollSpeedHUD" expirationHandler:^{
+            UIBackgroundTaskIdentifier old = gBgTask;
+            gBgTask = UIBackgroundTaskInvalid;
+            if (old != UIBackgroundTaskInvalid) [UIApplication.sharedApplication endBackgroundTask:old];
+        }];
+    }
+    return YES;
 }
 
 static NSString *RateText(uint64_t bytes) {
@@ -182,25 +284,41 @@ static BOOL SetSpeedText(NSString *text) {
     return r_last_main_ok();
 }
 
-static void SpeedTick(void) {
-    pthread_mutex_lock(&gLock);
-    if (!gProc || !gLabel || gProc.isBroken) {
+static void *SpeedThread(void *unused) {
+    (void)unused;
+    while (1) {
+        sleep(1);
+        pthread_mutex_lock(&gLock);
+        if (!gWanted || !gProc || !gLabel || gProc.isBroken) {
+            gSpeedThreadOn = NO;
+            pthread_mutex_unlock(&gLock);
+            return NULL;
+        }
+        uint64_t up = 0, down = 0;
+        SampleSpeed(&up, &down);
+        uint64_t upDiff = 0, downDiff = 0;
+        if (gHaveBase) {
+            if (up > gPrevUp) upDiff = up - gPrevUp;
+            if (down > gPrevDown) downDiff = down - gPrevDown;
+        }
+        gPrevUp = up;
+        gPrevDown = down;
+        gHaveBase = YES;
+        NSString *text = [NSString stringWithFormat:@"▲ %@  ▼ %@", RateText(upDiff), RateText(downDiff)];
+        SetSpeedText(text);
         pthread_mutex_unlock(&gLock);
+    }
+}
+
+static void StartSpeedThreadLocked(void) {
+    if (gSpeedThreadOn) return;
+    gSpeedThreadOn = YES;
+    if (pthread_create(&gSpeedThread, NULL, SpeedThread, NULL) != 0) {
+        gSpeedThreadOn = NO;
+        Note(@"không tạo được luồng đếm tốc độ");
         return;
     }
-    uint64_t up = 0, down = 0;
-    SampleSpeed(&up, &down);
-    uint64_t upDiff = 0, downDiff = 0;
-    if (gHaveBase) {
-        if (up > gPrevUp) upDiff = up - gPrevUp;
-        if (down > gPrevDown) downDiff = down - gPrevDown;
-    }
-    gPrevUp = up;
-    gPrevDown = down;
-    gHaveBase = YES;
-    NSString *text = [NSString stringWithFormat:@"▲ %@\t▼ %@", RateText(upDiff), RateText(downDiff)];
-    SetSpeedText(text);
-    pthread_mutex_unlock(&gLock);
+    pthread_detach(gSpeedThread);
 }
 
 static BOOL InstallSpeedHUD(RemoteCall *proc) {
@@ -277,10 +395,7 @@ static BOOL InstallSpeedHUD(RemoteCall *proc) {
 }
 
 static void RemoveSpeedHUD(void) {
-    if (gTimer) {
-        [gTimer invalidate];
-        gTimer = nil;
-    }
+    gWanted = NO;
     if (gProc && gWin) {
         ch_remote_set_session(gProc);
         r_msg2_main(gWin, "setHidden:", 1, 0, 0, 0);
@@ -289,6 +404,7 @@ static void RemoveSpeedHUD(void) {
     gWin = 0;
     gLabel = 0;
     gHaveBase = NO;
+    KeepAliveStop();
 }
 
 BOOL TerminusExploitReady(void) {
@@ -375,26 +491,41 @@ static BOOL FetchSignedProfile(void) {
 BOOL TerminusRunExploit(void) {
     pthread_mutex_lock(&gLock);
     if (gExploit && ds_is_ready()) {
-        Note(@"Exploit đã sẵn sàng");
+        Note(@"Terminus đã sẵn sàng");
         pthread_mutex_unlock(&gLock);
         return YES;
     }
+    if (gRunBusy) {
+        Note(@"Terminus đang chạy");
+        pthread_mutex_unlock(&gLock);
+        return NO;
+    }
+    gRunBusy = YES;
     pthread_mutex_unlock(&gLock);
     if (!VersionIsSupported()) {
         Note([NSString stringWithFormat:@"iOS %@ ngoài 27.0–27.2.1, không chạy", UIDevice.currentDevice.systemVersion]);
+        pthread_mutex_lock(&gLock);
+        gRunBusy = NO;
+        pthread_mutex_unlock(&gLock);
         return NO;
     }
-    if (!FetchSignedProfile()) return NO;
-    pthread_mutex_lock(&gLock);
-    Note(@"Run Exploit…");
+    if (!FetchSignedProfile()) {
+        pthread_mutex_lock(&gLock);
+        gRunBusy = NO;
+        pthread_mutex_unlock(&gLock);
+        return NO;
+    }
+    Note(@"Run Terminus…");
     offsets_init();
     ds_set_log_callback(OnExploitLog);
     ds_set_status_callback(OnExploitStatus);
     int rc = ds_run();
+    pthread_mutex_lock(&gLock);
+    gRunBusy = NO;
     if (rc != 0) {
         ds_fini();
         gExploit = NO;
-        Note([NSString stringWithFormat:@"Run Exploit lỗi %d, kernel đã đóng", rc]);
+        Note([NSString stringWithFormat:@"Run Terminus lỗi %d, kernel đã đóng", rc]);
         pthread_mutex_unlock(&gLock);
         return NO;
     }
@@ -406,7 +537,7 @@ BOOL TerminusRunExploit(void) {
         return NO;
     }
     gExploit = YES;
-    Note([NSString stringWithFormat:@"Exploit sẵn sàng. base=0x%llx slide=0x%llx", kernel_base, kernel_slide]);
+    Note([NSString stringWithFormat:@"Terminus sẵn sàng. base=0x%llx slide=0x%llx", kernel_base, kernel_slide]);
     pthread_mutex_unlock(&gLock);
     return YES;
 }
@@ -473,15 +604,23 @@ BOOL TerminusSpeedStart(void) {
         ok = ApplyPerformanceHUD(gProc, 0);
     }
     if (ok) {
+        BOOL speedLabel = gLabel != 0;
         Remember(YES);
-        gTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(__unused NSTimer *t) {
-            SpeedTick();
-        }];
-        Note(@"HUD tốc độ TrollSpeed. Thoát app vẫn còn chữ cuối.");
+        if (speedLabel) StartSpeedThreadLocked();
+        pthread_mutex_unlock(&gLock);
+        if (speedLabel && KeepAliveStart()) {
+            Note(@"HUD đang đếm. Thoát app số vẫn chạy. Vuốt tắt app thì dừng.");
+        } else if (speedLabel) {
+            Note(@"HUD hiện, nhưng không giữ được nền nên thoát app sẽ dừng số.");
+        } else {
+            Note(@"HUD hệ thống đang bật, thông số vẫn chạy khi thoát app.");
+        }
+        WakeButton();
+        return YES;
     }
     WakeButton();
     pthread_mutex_unlock(&gLock);
-    return ok;
+    return NO;
 }
 
 void TerminusSpeedStop(void) {
@@ -507,9 +646,20 @@ void TerminusSpeedStop(void) {
     gWanted = [[NSUserDefaults standardUserDefaults] boolForKey:kHUDDefaultsKey];
     [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationWillResignActiveNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(__unused NSNotification *n) {
         pthread_mutex_lock(&gLock);
-        if (gExploit || gProc) {
-            CloseSessionLocked(@"Ra app, đã đóng kernel. Cờ HUD vẫn giữ.");
+        BOOL keep = gWanted && gProc && !gProc.isBroken && gLabel;
+        pthread_mutex_unlock(&gLock);
+        if (keep) {
+            if (!KeepAliveStart()) {
+                pthread_mutex_lock(&gLock);
+                CloseSessionLocked(@"Không giữ được nền, đã đóng kernel.");
+                pthread_mutex_unlock(&gLock);
+            } else {
+                Note(@"App xuống nền, bộ đếm vẫn chạy.");
+            }
+            return;
         }
+        pthread_mutex_lock(&gLock);
+        if (gExploit || gProc) CloseSessionLocked(@"Ra app, đã đóng kernel.");
         pthread_mutex_unlock(&gLock);
     }];
 }

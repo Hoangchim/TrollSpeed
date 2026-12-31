@@ -58,6 +58,10 @@
 	<false/>
 	<key>UIApplicationSystemWindowsSecureKey</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UIBackgroundStyle</key>
 	<string>UIBackgroundStyleDarkBlur</string>
 	<key>UILaunchStoryboardName</key>
