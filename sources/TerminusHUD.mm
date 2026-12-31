@@ -205,61 +205,74 @@ static void SpeedTick(void) {
 
 static BOOL InstallSpeedHUD(RemoteCall *proc) {
     ch_remote_set_session(proc);
-    uint64_t screen = r_msg2_main(r_class("UIScreen"), "mainScreen", 0, 0, 0, 0);
-    CGRect bounds = CGRectZero;
-    if (!screen || !r_msg2_main_struct_ret(screen, "bounds", &bounds, sizeof(bounds), NULL, 0, NULL, 0, NULL, 0, NULL, 0)) {
-        bounds = CGRectMake(0, 0, 390, 844);
-    }
-    CGFloat width = 168;
-    CGFloat height = 16;
-    CGRect frame = CGRectMake((bounds.size.width - width) / 2.0, 54, width, height);
-    uint64_t win = r_msg2_main(r_class("UIWindow"), "alloc", 0, 0, 0, 0);
-    win = r_msg2_main_raw(win, "initWithFrame:", &frame, sizeof(frame), NULL, 0, NULL, 0, NULL, 0);
-    if (!win) {
-        Note(@"không tạo được cửa sổ SpringBoard");
+    uint64_t app = r_msg2_main(r_class("UIApplication"), "sharedApplication", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(app)) {
+        Note(@"SpringBoard không có UIApplication");
         return NO;
     }
+    uint64_t keyWin = r_msg2_main(app, "keyWindow", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(keyWin)) {
+        uint64_t windows = r_msg2_main(app, "windows", 0, 0, 0, 0);
+        uint64_t count = r_is_objc_ptr(windows) ? r_msg2_main(windows, "count", 0, 0, 0, 0) : 0;
+        if (count > 0 && count < 64) keyWin = r_msg2_main(windows, "objectAtIndex:", 0, 0, 0, 0);
+    }
+    uint64_t scene = r_is_objc_ptr(keyWin) ? r_msg2_main(keyWin, "windowScene", 0, 0, 0, 0) : 0;
+    Note([NSString stringWithFormat:@"keyWindow=0x%llx scene=0x%llx", keyWin, scene]);
+    if (!r_is_objc_ptr(scene)) {
+        Note(@"không có windowScene, HUD không thể hiện");
+        return NO;
+    }
+    uint64_t win = r_msg2_main(r_class("UIWindow"), "alloc", 0, 0, 0, 0);
+    win = r_msg2_main(win, "initWithWindowScene:", scene, 0, 0, 0);
+    if (!r_is_objc_ptr(win)) {
+        Note(@"initWithWindowScene thất bại");
+        return NO;
+    }
+    CGFloat width = 176;
+    CGFloat height = 16;
+    CGRect bounds = CGRectZero;
+    uint64_t screen = r_msg2_main(r_class("UIScreen"), "mainScreen", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(screen) || !r_msg2_main_struct_ret(screen, "bounds", &bounds, sizeof(bounds), NULL, 0, NULL, 0, NULL, 0, NULL, 0) || bounds.size.width < 100) {
+        bounds = CGRectMake(0, 0, 390, 844);
+    }
+    CGRect frame = CGRectMake((bounds.size.width - width) / 2.0, 48, width, height);
+    r_msg2_main_raw(win, "setFrame:", &frame, sizeof(frame), NULL, 0, NULL, 0, NULL, 0);
     double level = 10000010.0;
     r_msg2_main_raw(win, "setWindowLevel:", &level, sizeof(level), NULL, 0, NULL, 0, NULL, 0);
     r_msg2_main(win, "setUserInteractionEnabled:", 0, 0, 0, 0);
-    r_msg2_main(win, "setOpaque:", 0, 0, 0, 0);
-    double z = 0;
-    uint64_t clear = r_msg2_main_raw(r_class("UIColor"), "colorWithWhite:alpha:", &z, sizeof(z), &z, sizeof(z), NULL, 0, NULL, 0);
-    r_msg2_main(win, "setBackgroundColor:", clear, 0, 0, 0);
+    uint64_t clear = r_msg2_main(r_class("UIColor"), "clearColor", 0, 0, 0, 0);
+    if (r_is_objc_ptr(clear)) r_msg2_main(win, "setBackgroundColor:", clear, 0, 0, 0);
 
-    CGRect labelFrame = CGRectMake(0, 0, width, height);
     uint64_t label = r_msg2_main(r_class("UILabel"), "alloc", 0, 0, 0, 0);
-    label = r_msg2_main_raw(label, "initWithFrame:", &labelFrame, sizeof(labelFrame), NULL, 0, NULL, 0, NULL, 0);
-    if (!label) {
+    label = r_msg2_main(label, "init", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(label)) {
         Note(@"không tạo được nhãn tốc độ");
         return NO;
     }
-    double white = 1;
-    uint64_t fg = r_msg2_main_raw(r_class("UIColor"), "colorWithWhite:alpha:", &white, sizeof(white), &white, sizeof(white), NULL, 0, NULL, 0);
-    double bgA = 0.55;
-    uint64_t bg = r_msg2_main_raw(r_class("UIColor"), "colorWithWhite:alpha:", &z, sizeof(z), &bgA, sizeof(bgA), NULL, 0, NULL, 0);
-    r_msg2_main(label, "setTextColor:", fg, 0, 0, 0);
-    r_msg2_main(label, "setBackgroundColor:", bg, 0, 0, 0);
+    CGRect labelFrame = CGRectMake(0, 0, width, height);
+    r_msg2_main_raw(label, "setFrame:", &labelFrame, sizeof(labelFrame), NULL, 0, NULL, 0, NULL, 0);
+    uint64_t white = r_msg2_main(r_class("UIColor"), "whiteColor", 0, 0, 0, 0);
+    uint64_t black = r_msg2_main(r_class("UIColor"), "blackColor", 0, 0, 0, 0);
+    if (r_is_objc_ptr(white)) r_msg2_main(label, "setTextColor:", white, 0, 0, 0);
+    if (r_is_objc_ptr(black)) r_msg2_main(label, "setBackgroundColor:", black, 0, 0, 0);
     r_msg2_main(label, "setTextAlignment:", 1, 0, 0, 0);
     r_msg2_main(label, "setClipsToBounds:", 1, 0, 0, 0);
-    double fontSize = 8;
+    double fontSize = 9;
     uint64_t font = r_msg2_main_raw(r_class("UIFont"), "boldSystemFontOfSize:", &fontSize, sizeof(fontSize), NULL, 0, NULL, 0, NULL, 0);
-    r_msg2_main(label, "setFont:", font, 0, 0, 0);
-    uint64_t layer = r_msg2_main(label, "layer", 0, 0, 0, 0);
-    double radius = 4;
-    if (layer) r_msg2_main_raw(layer, "setCornerRadius:", &radius, sizeof(radius), NULL, 0, NULL, 0, NULL, 0);
-    uint64_t hello = r_nsstr_retained("▲ 0 KB/s\t▼ 0 KB/s");
+    if (r_is_objc_ptr(font)) r_msg2_main(label, "setFont:", font, 0, 0, 0);
+    uint64_t hello = r_nsstr_retained("▲ 0 KB/s  ▼ 0 KB/s");
     r_msg2_main(label, "setText:", hello, 0, 0, 0);
+    r_msg2_main(label, "setTag:", 0x7473, 0, 0, 0);
     r_msg2_main(win, "addSubview:", label, 0, 0, 0);
     r_msg2_main(win, "setHidden:", 0, 0, 0, 0);
     if (!r_last_main_ok()) {
-        Note(@"SpringBoard không nhận nhãn tốc độ");
+        Note(@"SpringBoard không hiện cửa sổ");
         return NO;
     }
     gWin = win;
     gLabel = label;
     gHaveBase = NO;
-    Note(@"HUD TrollSpeed đã gắn trên SpringBoard");
+    Note([NSString stringWithFormat:@"HUD TrollSpeed trên scene, window=0x%llx", win]);
     return YES;
 }
 
@@ -452,8 +465,13 @@ BOOL TerminusSpeedStart(void) {
         pthread_mutex_unlock(&gLock);
         return NO;
     }
-    ApplyPerformanceHUD(gProc, -1);
     BOOL ok = InstallSpeedHUD(gProc);
+    if (ok) {
+        ApplyPerformanceHUD(gProc, -1);
+    } else {
+        Note(@"nhãn TrollSpeed không hiện, giữ HUD lara");
+        ok = ApplyPerformanceHUD(gProc, 0);
+    }
     if (ok) {
         Remember(YES);
         gTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(__unused NSTimer *t) {
