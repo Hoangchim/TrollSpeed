@@ -17,10 +17,16 @@ void TerminusSpeedStop(void) {}
 #import <UIKit/UIKit.h>
 #import <pthread.h>
 
-extern uint64_t CARenderServerGetDebugFlags(uint64_t port);
-extern uint64_t CARenderServerGetDebugValue(uint64_t port, uint64_t key);
-extern uint64_t CARenderServerSetDebugFlags(uint64_t port, uint64_t key, uint64_t flags);
-extern uint64_t CARenderServerSetDebugValue(uint64_t port, uint64_t key, uint64_t value);
+#ifdef __cplusplus
+extern "C" {
+#endif
+uint64_t CARenderServerGetDebugFlags(uint64_t port);
+uint64_t CARenderServerGetDebugValue(uint64_t port, uint64_t key);
+uint64_t CARenderServerSetDebugFlags(uint64_t port, uint64_t key, uint64_t flags);
+uint64_t CARenderServerSetDebugValue(uint64_t port, uint64_t key, uint64_t value);
+#ifdef __cplusplus
+}
+#endif
 
 static NSString *const kHUDDefaultsKey = @"TerminusPerformanceHUD";
 // QuartzCore private flag. Same value lara-f2 uses for Remote Call Customizer.
